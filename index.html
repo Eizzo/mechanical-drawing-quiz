@@ -45,9 +45,10 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 .pairInfo{background:var(--soft);padding:9px 13px;border-radius:9px;line-height:1.7;font-size:14px}.pairInfo b{color:var(--blue)}#fixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:8px;margin-top:10px}.fixCard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:9px;border-radius:12px;font-size:14px;line-height:1.65}.fixCard b{color:var(--red)}.fixCard canvas{position:static;width:94px;height:94px;flex:none;border-radius:7px}.fixCard:only-child{max-width:680px}@media(max-width:550px){.fixCard canvas{width:75px;height:75px}.fixCard{font-size:13px}}dialog.wide{width:1140px}#twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center;font-size:13px}#twins.big{min-width:1250px}#twins.big canvas{max-width:none!important}#twins canvas{position:static;display:block;height:auto;width:100%;margin:10px auto;border-radius:5px}#twins>div{min-width:0}.lab{gap:8px;margin:12px 0;font-size:14px}.lab button,.lab select,.lab input{padding:6px 9px}.lab input[type=number]{width:78px}#ranks button{width:100%;margin:5px auto}#ranks .track{background:var(--soft);height:6px}#labbar button{color:var(--blue);font-weight:600}#labbar{margin:10px 0}#diffTip{line-height:1.6}#content details p{line-height:1.8}@media(max-width:600px){dialog{padding:13px}#labbar{gap:5px}#labbar button{font-size:12px;padding:7px 6px}#twins{gap:4px}}
 #recommendations{max-width:1160px;margin:auto;padding:22px 3%}#recList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 20px}#recList button{text-align:left;padding:10px 14px}#recList small{display:block}#recList .active{border-color:var(--blue)}#recPanel details p{line-height:1.8}#recPanel .lab{margin-top:0}#recHeader{margin-bottom:18px}#baseNum{width:90px}#baseForm{gap:8px}#recPanel{min-width:0}#recLink{order:1}
 @media(max-width:680px){#recList{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#recList button{font-size:13px;padding:8px}#recPanel{padding:12px}#recHeader{gap:12px}}
+.helpLinks{gap:4px;margin-left:auto}.helpLinks button{font-size:13px;color:var(--blue);padding:5px 8px;background:var(--tint);border-color:transparent}#issueForm label{display:block;font-weight:600;margin-top:12px}#issueForm textarea{width:100%;margin-top:6px;resize:vertical}#issueForm .row{gap:8px}#issueForm input{width:95px}.noticeBox{background:var(--soft);padding:14px;border-radius:12px;margin-bottom:18px}.noticeBox p{margin:6px 0 12px}.noticeBox p:last-child{margin-bottom:0}#issueStatus{color:var(--blue);overflow-wrap:anywhere}#issueForm small{display:block;margin:8px 0 14px}#noticeMute{accent-color:var(--blue)}@media(max-width:520px){header{gap:7px}.helpLinks button{padding:5px 6px}#issueForm button{font-size:13px}#dialog h2{font-size:19px}}
 </style>
 <header><div class="row"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 9 16 2 30 9 30 23 16 30 2 23Z M2 9 16 16 30 9M16 16V30M9 5.5 23 12.5V19.5L30 16M2 16 9 19.5V12.5"/></svg><div><b class="brand">图学练习室</b><small style="display:block">机械工程制图</small></div></div>
-<nav><div id="nav" style="display:contents"></div><button id="recLink" onclick="location.hash='recommend/'+((cur()?.i??0)+1)">推荐题</button></nav><div class="row utility"><button id="bookBtn" onclick="notebook()">笔记本</button><button id="daily" onclick="dailyPractice()">今日复习</button><button class="ghost" onclick="stats()">学习记录</button><button id="theme" onclick="theme()">☾ 深色</button></div></header>
+<div class="row helpLinks"><button onclick="notice()">公告</button><button onclick="reportIssue()">意见反馈</button></div><nav><div id="nav" style="display:contents"></div><button id="recLink" onclick="location.hash='recommend/'+((cur()?.i??0)+1)">推荐题</button></nav><div class="row utility"><button id="bookBtn" onclick="notebook()">笔记本</button><button id="daily" onclick="dailyPractice()">今日复习</button><button class="ghost" onclick="stats()">学习记录</button><button id="theme" onclick="theme()">☾ 深色</button></div></header>
 <div class="wrap"><aside><div class="overview">
 <svg width="140" height="125" viewBox="0 0 140 125" fill="none" stroke="#cfe1ff" stroke-width=".9"><path d="M15 55 75 25 135 55 75 86Z M15 55V70L75 101 135 70V55 M75 86V101M15 55V18L39 6 99 36V67L75 79V49L15 18 M75 49 99 36 M2 85 76 122M11 78 1 98M75 108 65 127M7 83 5 90M66 113 64 120"/><ellipse cx="54" cy="40" rx="9" ry="13" transform="rotate(-29 54 40)"/><path stroke-dasharray="5 3" d="M22 56 120 7M54 12V81M29 27 79 53"/></svg>
 <small>全库进度</small><div id="overall"></div></div><div class="chapter box" id="chapters"></div></aside>
@@ -67,7 +68,7 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <footer>本地自动保存 · <span class="desk">← → 切题　Enter 提交　Shift 吸附画线 · </span>解析依据原题反馈整理，疑难题可展开原图核对</footer>
 </main></div>
 <main id="recommendations" hidden>
-<div class="row between" id="recHeader"><div><h1>推荐题</h1><small>机械工程制图 · 仅从原题库 599 题中选取</small></div><button id="leaveRec" onclick="leaveRec()">← 返回刷题</button></div>
+<div class="row between" id="recHeader"><div><h1>推荐题</h1><small>机械工程制图 · 仅从原题库 599 题中选取</small></div><div class="row helpLinks"><button onclick="notice()">公告</button><button onclick="reportIssue()">意见反馈</button></div><button id="leaveRec" onclick="leaveRec()">← 返回刷题</button></div>
 <form class="row" id="baseForm" onsubmit="event.preventDefault();compare(+$('baseNum').value-1)"><label>原题题号 <input id="baseNum" type="number" min="1" max="599" required></label><button class="main">查看推荐</button><span id="baseLabel" class="sub"></span></form>
 <div id="recList"></div><section class="box pad" id="recPanel"></section></main>
 <dialog id="dialog"><div class="row between"><h2 id="modalTitle"></h2><button onclick="$('dialog').close()">关闭</button></div><div id="content"></div></dialog>
@@ -81,6 +82,43 @@ let db=read(key)||{},chapter=-1,mode=0,idx=0,queue=[],ex=null,review=false,answe
 function save(){try{localStorage.setItem(key,JSON.stringify(db));if(ex)localStorage.setItem(key+'exam',JSON.stringify(ex));return true}catch{toast('浏览器无法保存，请导出备份')}}
 function toast(t){$('message').textContent=t;$('message').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('message').hidden=true,2400)}
 function modal(t,s){$('dialog').classList.remove('wide');$('modalTitle').textContent=t;$('content').innerHTML=s;if(!$('dialog').open)$('dialog').showModal()}
+const noticeKey=key+'.notice.1';
+function notice(auto=false){
+ if(ex||$('dialog').open)return;
+ if(auto){
+  if(read(noticeKey))return;
+  try{if(sessionStorage.getItem(noticeKey))return;sessionStorage.setItem(noticeKey,'seen')}catch{}
+ }
+ modal('欢迎来到图学练习室',`<div class="noticeBox"><b>机械工程制图 · 599 道原题</b>
+ <p>日常练习和模拟考试均使用原题。想比较易混图形，可以单独进入「推荐题」。</p>
+ <b>看图时注意选项顺序</b><p>同一组图可能调换选项。请按当前题目的字母作答。部分解析由 AI 辅助整理，发现错线、判分或解析问题，欢迎反馈。</p>
+ <b>记得备份学习记录</b><p>笔记和进度只保存在当前浏览器。更换设备或清理缓存前，请到「学习记录」导出备份。</p></div>
+ <div class="row between"><label><input id="noticeMute" type="checkbox"> 此公告不再提醒</label><button class="main" id="noticeOk" onclick="$('dialog').close()">我知道了</button></div>`);
+ $('noticeMute').checked=!!read(noticeKey);
+ $('noticeMute').onchange=e=>{try{localStorage.setItem(noticeKey,JSON.stringify(e.target.checked))}catch{e.target.checked=false}};
+ $('noticeOk').focus()
+}
+function reportIssue(){
+ if(ex)return;
+ const id=$('recommendations').hidden?cur()?.i:leftId;
+ modal('意见反馈',`<form id="issueForm"><div class="row between"><label>反馈类型　<select id="issueType"><option>答案或判分</option><option>解析纠错</option><option>题图问题</option><option>功能建议</option><option>其他</option></select></label>
+ <label>题号　<input type="number" min="1" max="599" id="issueNum" placeholder="选填" value="${id==null?'':id+1}"></label></div>
+ <label>反馈内容<textarea rows="5" maxlength="600" required id="issueText" placeholder="例如：第几幅图、哪条线有问题？你认为应该怎样改？"></textarea></label>
+ <small>将打开 GitHub 的公开反馈页。请登录后检查内容并确认提交，请勿填写姓名、联系方式等隐私信息。也可复制内容自行转发。</small>
+ <div class="row between"><button type="button" id="copyIssue">复制内容</button><button class="main" type="submit">前往 GitHub 提交 ↗</button></div><p role="status" id="issueStatus"></p></form>`);
+ function draft(){
+  let txt=$('issueText');txt.setCustomValidity(txt.value.trim()?'':'请填写反馈内容');
+  if(!$('issueForm').reportValidity())return;
+  const num=Number($('issueNum').value),q=bank[num-1],title='【'+$('issueType').value+'】'+(q?'第 '+num+' 题 · '+names[q.c]+' · '+q.t:'图学练习室');
+  return {title,body:txt.value.trim()}
+ }
+ $('issueText').oninput=e=>e.target.setCustomValidity('');
+ $('copyIssue').onclick=async()=>{let d=draft();if(!d)return;try{await navigator.clipboard.writeText(d.title+'\n'+d.body);$('issueStatus').textContent='已复制，尚未提交。'}catch{$('issueText').select();$('issueStatus').textContent='请手动复制选中的文字。'}};
+ $('issueForm').onsubmit=e=>{e.preventDefault();let d=draft();if(!d)return;
+ window.open('https://github.com/Eizzo/mechanical-drawing-quiz/issues/new?'+new URLSearchParams(d),'_blank','noopener,noreferrer');
+ $('issueStatus').textContent='请在 GitHub 完成提交。若新窗口未打开，请允许弹窗或复制反馈内容。'};
+ $('issueText').focus()
+}
 function theme(init=false){if(!init)db.dark=!db.dark;document.body.classList.toggle('dark',!!db.dark);$('theme').textContent=db.dark?'☀ 浅色':'☾ 深色';save()}
 function matches(q){return (chapter<0||q.c===chapter)&&(!$('type').value||q.t===$('type').value)&&(!$('level').value||q.level==$('level').value)}
 function shuffle(a){for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
@@ -105,7 +143,7 @@ function summary(){
 function render(){
  summary();const q=cur();$('task').hidden=!q;$('empty').hidden=!!q;
  $('title').textContent=ex?(ex.sprint?'考前冲刺':'模拟考试'):review?'试卷回顾':mode===4?sessionName:mode?modes[mode]:chapter<0?'综合练习':names[chapter]+'专项';
- $('recLink').hidden=!!ex||!!review;$('filters').hidden=!!ex||!!review||mode===4;$('labbar').hidden=$('bookBtn').hidden=$('daily').hidden=$('write').hidden=!!ex;$('daily').textContent='今日复习 '+dueList().length;$('submitExam').hidden=!ex;
+ document.querySelectorAll('.helpLinks').forEach(el=>el.hidden=!!ex);$('recLink').hidden=!!ex||!!review;$('filters').hidden=!!ex||!!review||mode===4;$('labbar').hidden=$('bookBtn').hidden=$('daily').hidden=$('write').hidden=!!ex;$('daily').textContent='今日复习 '+dueList().length;$('submitExam').hidden=!ex;
  $('progress').textContent=queue.length?(idx+1)+' / '+queue.length:'';
  $('count').textContent='共 '+queue.length+' 题';
  if(!q){$('empty').textContent=mode===1?'当前范围没有错题，答错后会自动加入。':mode===2?'当前范围没有收藏。点击题目右上角的星标即可收藏。':'当前条件下没有题目，请调整筛选条件。';return}
@@ -376,5 +414,5 @@ function memoryChart(){
 }
 
 if(db.filter){chapter=db.filter[0];$('type').value=db.filter[1];$('level').value=db.filter[2];$('order').selectedIndex=db.filter[3]}
-theme(true);ex=read(key+'exam');if(ex){queue=ex.queue;render();tick()}else begin(true);if(location.hash)recRoute();
+theme(true);ex=read(key+'exam');if(ex){queue=ex.queue;render();tick()}else begin(true);if(location.hash)recRoute();notice(true);
 </script></html>

@@ -56,7 +56,7 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <div class="row lab" id="labbar"><button onclick="weakness()">薄弱知识点排行</button><button onclick="sprint()">考前冲刺</button><button onclick="memoryChart()">遗忘曲线</button></div><div id="filters"  class="row"><select id="mobile" aria-label="章节"></select><select id="type" aria-label="题型"></select><select id="level" aria-label="难度"><option value="">全部难度</option><option value="1">基础</option><option value="2">进阶</option><option value="3">综合</option></select><select id="order" aria-label="顺序"><option>顺序练习</option><option>随机练习</option><option>智能复习</option><option>只看未做</option></select><span id="count" class="sub"></span><button onclick="begin()">重新组题</button></div>
 <section id="task" class="box">
 <div class="row between bar"><div class="row"><b id="idnum"></b><span class="tag" id="tag"></span><small id="chapterName"></small></div>
-<div class="tools"><button onclick="zoom()" id="zoomBtn">＋ 放大</button><button onclick="pen()" id="penBtn">✎ 画线</button><button id="dash" hidden onclick="dashed=!dashed;this.classList.toggle('active',dashed)">虚线</button><button hidden id="clear" onclick="lines=[];draw()">清空</button><button id="write" onclick="openMemo()">✎ 笔记</button><button id="star" onclick="favorite()"></button></div></div>
+<div class="tools"><button onclick="zoom()" id="zoomBtn">＋ 放大</button><button onclick="pen('free')" id="freeBtn" title="按住拖动，松开完成一笔。再次点击退出">✎ 自由画笔</button><button onclick="pen('line')" id="penBtn" title="按住 Shift 吸附方向">直线</button><button hidden id="undoPen" onclick="undoStroke()">↶ 撤销</button><button id="dash" hidden onclick="dashed=!dashed;this.classList.toggle('active',dashed)">虚线</button><button hidden id="clear" onclick="pending=null;lines=[];draw()">清空</button><button id="write" onclick="openMemo()">✎ 笔记</button><button id="star" onclick="favorite()"></button></div></div>
 <div id="board"><div id="paper"><img id="pic" alt="题目截图" onclick="zoom()" draggable="false"><canvas hidden id="canvas"></canvas></div></div>
 <div class="answer pad"><div class="row between"><b id="hint"></b><small id="tip"></small></div>
 <div id="options"></div><div id="feedback" hidden></div>
@@ -65,7 +65,7 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <div class="row between"><select id="cause" aria-label="错因标签"></select><small id="saved" role="status"></small></div><textarea id="note" placeholder="记下容易漏看的棱线、孔位或标注规则…" rows="5" aria-label="本题笔记"></textarea>
 <div class="row"><button onclick="templateNote()">＋ 复盘模板</button><button id="copyIdea" onclick="addIdea()">摘录解析</button><button onclick="storeSketch()">保存当前画线</button><button id="showSketch" onclick="showSketch()">查看画线</button><button onclick="eraseMemo()">删除笔记</button></div></details></div>
 </section><div id="empty" hidden class="box pad"></div>
-<footer>本地自动保存 · <span class="desk">← → 切题　Enter 提交　Shift 吸附画线 · </span>解析依据原题反馈整理，疑难题可展开原图核对</footer>
+<footer>本地自动保存 · <span class="desk">← → 切题　Enter 提交　Shift 吸附直线方向 · </span>解析依据原题反馈整理，疑难题可展开原图核对</footer>
 </main></div>
 <main id="recommendations" hidden>
 <div class="row between" id="recHeader"><div><h1>推荐题</h1><small>机械工程制图 · 仅从原题库 599 题中选取</small></div><div class="row helpLinks"><button onclick="notice()">公告</button><button onclick="reportIssue()">意见反馈</button></div><button id="leaveRec" onclick="leaveRec()">← 返回刷题</button></div>
@@ -215,7 +215,7 @@ function openMemo(){$('memo').open=true;$('note').focus({preventScroll:true});$(
 function persistMemo(){
  if(ex)return;
  let r=rec(cur().i);r.note=$('note').value;r.cause=$('cause').value;r.updated=Date.now();
- $('saved').textContent=save()?'已保存 · '+new Date().toLocaleTimeString():'保存失败，请导出备份';memoState()
+ const stored=save();$('saved').textContent=stored?'已保存 · '+new Date().toLocaleTimeString():'保存失败，请导出备份';memoState();return stored
 }
 $('note').oninput=$('cause').onchange=persistMemo;
 function appendNote(t){let n=$('note');n.value+=(n.value?'\n':'')+t;persistMemo();n.focus()}
@@ -224,7 +224,7 @@ function addIdea(){if(revealed&&!ex)appendNote(cur().explain)}
 function storeSketch(){
  if(!lines.length)return toast('先在题图上画线，再保存');
  let r=rec(cur().i);if(r.sketch?.length&&!confirm('替换这道题已保存的画线？'))return;
- r.sketch=lines.slice();persistMemo();toast('画线已加入笔记')
+ r.sketch=lines.slice();if(persistMemo())toast('画线已加入笔记')
 }
 function showSketch(){if(ex)return;lines=rec(cur().i).sketch.slice();cv.hidden=false;penState();draw();$('board').scrollIntoView({block:'center'})}
 function eraseMemo(){if(!confirm('删除本题笔记、标签和已保存的画线？'))return;
@@ -280,13 +280,60 @@ function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(n
 function restore(){let input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=async()=>{try{let d=JSON.parse(await input.files[0].text());if(d.version!==2||!d.db||typeof d.db!=='object')throw Error();if(confirm('用备份覆盖当前学习记录？')){db=d.db;save();location.reload()}}catch{alert('请选择本站导出的备份文件')}};input.click()}
 function zoom(){let z=$('board').classList.toggle('zoom');$('zoomBtn').textContent=z?'－ 适应':'＋ 放大';$('pic').style.width=z?Math.max($('pic').naturalWidth*1.6,$('board').clientWidth)+'px':''}
 const cv=$('canvas'),ctx=cv.getContext('2d');let pending=null;
-function penState(){$('clear').hidden=$('dash').hidden=cv.hidden;$('penBtn').classList.toggle('active',!cv.hidden)}
-function pen(){cv.hidden=!cv.hidden;penState();draw()}
-function draw(){cv.width=$('pic').naturalWidth;cv.height=$('pic').naturalHeight;ctx.strokeStyle='#e44222';ctx.lineWidth=2.5;for(let [x,y,u,v,d] of pending?[...lines,pending]:lines){ctx.setLineDash(d?[9,6]:[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}}
-function point(e){const b=cv.getBoundingClientRect();return [(e.clientX-b.x)*cv.width/b.width,(e.clientY-b.y)*cv.height/b.height]}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let p=point(e);pending=[...p,...p,dashed]};
-cv.onpointermove=e=>{if(!pending)return;let [x,y]=pending,[u,v]=point(e);if(e.shiftKey){let r=Math.hypot(v-y,u-x),a=Math.round(Math.atan2(v-y,u-x)*4/Math.PI)*Math.PI/4;u=x+r*Math.cos(a);v=y+r*Math.sin(a)}pending=[x,y,u,v,dashed];draw()};
-cv.onpointerup=()=>{if(pending)lines.push(pending);pending=null;draw()};cv.onpointercancel=()=>{pending=null;draw()};
+
+let penMode='free',activePointer=null;
+function penState(){
+ for(const k of ['clear','dash','undoPen'])$(k).hidden=cv.hidden;
+ for(const [id,mode] of [['freeBtn','free'],['penBtn','line']]){
+  const on=!cv.hidden&&penMode===mode;
+  $(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on))
+ }
+}
+function pen(mode='line'){
+ cv.hidden=!cv.hidden&&penMode===mode;
+ penMode=mode;pending=null;activePointer=null;penState();draw()
+}
+function undoStroke(){pending=null;lines.pop();draw()}
+function draw(){
+ let im=$('pic');if(cv.width!==im.naturalWidth||cv.height!==im.naturalHeight){cv.width=im.naturalWidth;cv.height=im.naturalHeight}
+ ctx.clearRect(0,0,cv.width,cv.height);ctx.strokeStyle=ctx.fillStyle='#e44222';ctx.lineWidth=2.5;ctx.lineCap=ctx.lineJoin='round';
+ for(let stroke of pending?[...lines,pending]:lines){
+  ctx.beginPath();
+  if(Array.isArray(stroke)){
+   const [x,y,u,v,d]=stroke;ctx.setLineDash(d?[9,6]:[]);ctx.moveTo(x,y);ctx.lineTo(u,v)
+  }else if(Array.isArray(stroke?.points)){
+   const a=stroke.points;ctx.setLineDash(stroke.dash?[9,6]:[]);
+   if(a.length===2){ctx.arc(a[0],a[1],1.5,0,Math.PI*2);ctx.fill();continue}
+   ctx.moveTo(a[0],a[1]);
+   for(let k=2;k<a.length-2;k+=2)ctx.quadraticCurveTo(a[k],a[k+1],(a[k]+a[k+2])/2,(a[k+1]+a[k+3])/2);
+   ctx.lineTo(a.at(-2),a.at(-1))
+  }else continue;
+  ctx.stroke()
+ }
+ $('undoPen').disabled=!lines.length&&!pending
+}
+function point(e){const b=cv.getBoundingClientRect();return [Math.round((e.clientX-b.x)*cv.width/b.width),Math.round((e.clientY-b.y)*cv.height/b.height)]}
+cv.onpointerdown=e=>{
+ if(pending||e.button!==0||!cv.width)return;
+ cv.setPointerCapture(e.pointerId);activePointer=e.pointerId;
+ const p=point(e);pending=penMode==='free'?{points:p,dash:dashed}:[...p,...p,dashed];draw()
+};
+function extendStroke(e){
+ if(!pending||activePointer!==e.pointerId)return;
+ if(Array.isArray(pending)){
+  let [x,y]=pending,[u,v]=point(e);
+  if(e.shiftKey){let r=Math.hypot(v-y,u-x),a=Math.round(Math.atan2(v-y,u-x)*4/Math.PI)*Math.PI/4;u=x+r*Math.cos(a);v=y+r*Math.sin(a)}
+  pending=[x,y,u,v,pending[4]]
+ }else{
+  const a=pending.points,samples=e.getCoalescedEvents?.();
+  for(const t of samples?.length?samples:[e]){
+   const [x,y]=point(t);if(x!==a.at(-2)||y!==a.at(-1))a.push(x,y)
+  }
+ }
+}
+cv.onpointermove=e=>{if(pending&&activePointer===e.pointerId){extendStroke(e);draw()}};
+cv.onpointerup=e=>{if(!pending||activePointer!==e.pointerId)return;extendStroke(e);lines.push(pending);pending=null;activePointer=null;draw()};
+cv.onpointercancel=cv.onlostpointercapture=e=>{if(activePointer===e.pointerId){pending=null;activePointer=null;draw()}};
 $('pic').onload=()=>{if(!$('board').classList.contains('zoom'))$('pic').style.width='';draw()};
 $('mobile').innerHTML=['全部章节',...names].map((n,j)=>'<option value="'+(j-1)+'">'+n+'</option>').join('');$('mobile').onchange=()=>section(+$('mobile').value);
 $('type').innerHTML='<option value="">全部题型</option>'+['判断','单选','多选','填空','配对'].map(t=>'<option>'+t+'</option>').join('');

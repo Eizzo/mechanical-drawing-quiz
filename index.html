@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图学练习室 · 机械工程制图</title>
+<title>图学练习室 · 课件联动版</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#f1f4f9;--card:#fff;--ink:#132644;--muted:#62728a;--line:#dbe3ee;--blue:#245bdd;--tint:#ebf1ff;--green:#06775a;--red:#c64433;--soft:#f7f9fc}
@@ -46,8 +46,19 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 #recommendations{max-width:1160px;margin:auto;padding:22px 3%}#recList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 20px}#recList button{text-align:left;padding:10px 14px}#recList small{display:block}#recList .active{border-color:var(--blue)}#recPanel details p{line-height:1.8}#recPanel .lab{margin-top:0}#recHeader{margin-bottom:18px}#baseNum{width:90px}#baseForm{gap:8px}#recPanel{min-width:0}#recLink{order:1}
 @media(max-width:680px){#recList{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#recList button{font-size:13px;padding:8px}#recPanel{padding:12px}#recHeader{gap:12px}}
 .helpLinks{gap:4px;margin-left:auto}.helpLinks button{font-size:13px;color:var(--blue);padding:5px 8px;background:var(--tint);border-color:transparent}#issueForm label{display:block;font-weight:600;margin-top:12px}#issueForm textarea{width:100%;margin-top:6px;resize:vertical}#issueForm .row{gap:8px}#issueForm input{width:95px}.noticeBox{background:var(--soft);padding:14px;border-radius:12px;margin-bottom:18px}.noticeBox p{margin:6px 0 12px}.noticeBox p:last-child{margin-bottom:0}#issueStatus{color:var(--blue);overflow-wrap:anywhere}#issueForm small{display:block;margin:8px 0 14px}#noticeMute{accent-color:var(--blue)}@media(max-width:520px){header{gap:7px}.helpLinks button{padding:5px 6px}#issueForm button{font-size:13px}#dialog h2{font-size:19px}}
+
+#course-row{padding:8px 14px 11px;gap:7px 10px;border-top:1px solid var(--line);background:var(--soft)}
+#course-row[hidden]{display:none}
+#course-row .course-caption{color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap}
+#course-tags{gap:6px}
+.course-chip{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:100px;background:var(--tint);color:var(--blue);font-size:13px;font-weight:650;border:1px solid transparent;text-decoration:none}
+.course-chip:hover{text-decoration:underline;border-color:var(--blue)}
+.course-chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:520px){#course-row{padding:6px 9px 9px;align-items:flex-start}.course-chip{min-height:36px}}
+
+#course-originals{font-size:12px;color:var(--muted)}#course-originals summary{cursor:pointer}#course-files{display:flex;gap:8px;flex-wrap:wrap}#course-files a{color:var(--blue)}
 </style>
-<header><div class="row"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 9 16 2 30 9 30 23 16 30 2 23Z M2 9 16 16 30 9M16 16V30M9 5.5 23 12.5V19.5L30 16M2 16 9 19.5V12.5"/></svg><div><b class="brand">图学练习室</b><small style="display:block">机械工程制图</small></div></div>
+<header><div class="row"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 9 16 2 30 9 30 23 16 30 2 23Z M2 9 16 16 30 9M16 16V30M9 5.5 23 12.5V19.5L30 16M2 16 9 19.5V12.5"/></svg><div><b class="brand">图学练习室</b><small style="display:block">机械工程制图 · 课件联动</small></div></div>
 <div class="row helpLinks"><button onclick="notice()">公告</button><button onclick="reportIssue()">意见反馈</button></div><nav><div id="nav" style="display:contents"></div><button id="recLink" onclick="location.hash='recommend/'+((cur()?.i??0)+1)">推荐题</button></nav><div class="row utility"><button id="bookBtn" onclick="notebook()">笔记本</button><button id="daily" onclick="dailyPractice()">今日复习</button><button class="ghost" onclick="stats()">学习记录</button><button id="theme" onclick="theme()">☾ 深色</button></div></header>
 <div class="wrap"><aside><div class="overview">
 <svg width="140" height="125" viewBox="0 0 140 125" fill="none" stroke="#cfe1ff" stroke-width=".9"><path d="M15 55 75 25 135 55 75 86Z M15 55V70L75 101 135 70V55 M75 86V101M15 55V18L39 6 99 36V67L75 79V49L15 18 M75 49 99 36 M2 85 76 122M11 78 1 98M75 108 65 127M7 83 5 90M66 113 64 120"/><ellipse cx="54" cy="40" rx="9" ry="13" transform="rotate(-29 54 40)"/><path stroke-dasharray="5 3" d="M22 56 120 7M54 12V81M29 27 79 53"/></svg>
@@ -57,6 +68,7 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <section id="task" class="box">
 <div class="row between bar"><div class="row"><b id="idnum"></b><span class="tag" id="tag"></span><small id="chapterName"></small></div>
 <div class="tools"><button onclick="zoom()" id="zoomBtn">＋ 放大</button><button onclick="pen('free')" id="freeBtn" title="按住拖动，松开完成一笔。再次点击退出">✎ 自由画笔</button><button onclick="pen('line')" id="penBtn" title="按住 Shift 吸附方向">直线</button><button hidden id="undoPen" onclick="undoStroke()">↶ 撤销</button><button id="dash" hidden onclick="dashed=!dashed;this.classList.toggle('active',dashed)">虚线</button><button hidden id="clear" onclick="pending=null;lines=[];draw()">清空</button><button id="write" onclick="openMemo()">✎ 笔记</button><button id="star" onclick="favorite()"></button></div></div>
+<div id="course-row" class="row" hidden><span class="course-caption">知识点 · 课件</span><span id="course-tags" class="row" aria-label="本题知识点"></span><details id="course-originals"><summary>下载课件</summary><div id="course-files"></div></details></div>
 <div id="board"><div id="paper"><img id="pic" alt="题目截图" onclick="zoom()" draggable="false"><canvas hidden id="canvas"></canvas></div></div>
 <div class="answer pad"><div class="row between"><b id="hint"></b><small id="tip"></small></div>
 <div id="options"></div><div id="feedback" hidden></div>
@@ -74,6 +86,8 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <dialog id="dialog"><div class="row between"><h2 id="modalTitle"></h2><button onclick="$('dialog').close()">关闭</button></div><div id="content"></div></dialog>
 <div id="message" hidden></div>
 <script src="bank.js"></script>
+<script src="course-assets.js"></script>
+<script src="course-topics.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),names=['视图','标注','线条','尺寸','剖视','断面','位置','特殊'],modes=['题库练习','错题本','收藏夹','模拟考试'],labels=['R21','7','24','36','R7','69','11','12','R14','37','8','Ø9','19','9','2×Ø9','Ø10','R8'];
@@ -141,7 +155,7 @@ function summary(){
  $('nav').innerHTML=modes.map((n,j)=>'<button class="'+(j===(ex||review?3:mode)?'active':'')+'" onclick="nav('+j+')">'+n+'</button>').join('');
 }
 function render(){
- summary();const q=cur();$('task').hidden=!q;$('empty').hidden=!!q;
+ summary();const q=cur();renderCourseTags(q, !!ex);$('task').hidden=!q;$('empty').hidden=!!q;
  $('title').textContent=ex?(ex.sprint?'考前冲刺':'模拟考试'):review?'试卷回顾':mode===4?sessionName:mode?modes[mode]:chapter<0?'综合练习':names[chapter]+'专项';
  document.querySelectorAll('.helpLinks').forEach(el=>el.hidden=!!ex);$('recLink').hidden=!!ex||!!review;$('filters').hidden=!!ex||!!review||mode===4;$('labbar').hidden=$('bookBtn').hidden=$('daily').hidden=$('write').hidden=!!ex;$('daily').textContent='今日复习 '+dueList().length;$('submitExam').hidden=!ex;
  $('progress').textContent=queue.length?(idx+1)+' / '+queue.length:'';

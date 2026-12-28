@@ -1,0 +1,172 @@
+/* Teaching correction diagrams keyed by bank.i (zero-based). Keep unchanged original answer and attempt state. */
+const correctedDrawing = (() => {
+ const ink='#26374a', green='#087f5b', red='#bd342b', grey='#738496';
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const l=(x1,y1,x2,y2,color=ink,w=1.2,dash='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+ const p=(d,color=ink,w=2)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ const t=(x,y,label,color=ink,size=12)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" font-family="Arial,Microsoft YaHei,sans-serif" text-anchor="middle">'+esc(label)+'</text>';
+ const circ=(x,y,r,w=2)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+ink+'" stroke-width="'+w+'" fill="none"/>';
+ const center=(x1,y1,x2,y2)=>l(x1,y1,x2,y2,grey,.8,'7 3 1 3');
+ const arr=(x,y,dx,dy,color)=>'<path d="M'+x+' '+y+' l'+(dx*7-dy*2.3)+' '+(dy*7+dx*2.3)+' l'+(dy*4.6)+' '+(-dx*4.6)+' Z" fill="'+color+'"/>';
+ const dim=(x1,y1,x2,y2,y,label,color=green)=>l(x1,y1,x1,y+5,grey,.8)+l(x2,y2,x2,y+5,grey,.8)+l(x1,y,x2,y,color,1)+arr(x1,y,1,0,color)+arr(x2,y,-1,0,color)+t((x1+x2)/2,y-4,label,color);
+ const vdim=(x1,y1,x2,y2,x,label,color=green)=>l(x1,y1,x+5,y1,grey,.8)+l(x2,y2,x+5,y2,grey,.8)+l(x,y1,x,y2,color,1)+arr(x,y1,0,1,color)+arr(x,y2,0,-1,color)+'<text x="'+(x-5)+'" y="'+((y1+y2)/2)+'" fill="'+color+'" font-size="12" font-family="Arial,Microsoft YaHei,sans-serif" text-anchor="middle" transform="rotate(-90 '+(x-5)+' '+((y1+y2)/2)+')">'+esc(label)+'</text>';
+ const svg=(w,h,body,label)=>'<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(label)+'" class="correct-diagram-svg"><rect width="'+w+'" height="'+h+'" rx="10" fill="#fff"/>'+body+'</svg>';
+ const groove=()=>{let x=50,b=240,n1=50+190*19/30,n2=n1+190*7/30;
+ const shape=p('M'+x+' 70H'+b+'V160H'+n2+'V138H'+n1+'V160H'+x+'Z')+p('M'+x+' 25H'+b+'V53H'+x+'Z')+l(n1,25,n1,53,ink,2)+l(n2,25,n2,53,ink,2);
+ return svg(290,238,shape+dim(x,160,n1,160,184,'19')+dim(n1,160,n2,160,184,'7')+dim(x,160,b,160,214,'30')+t(145,232,'右端 4 由 30−19−7 得出，不再标注',green,10),'槽深与形状保持原图；保留19、7、30，删除重复的4')};
+ const diameterOuter=()=>svg(286,240,p('M67 32H219V52H67Z')+l(91,32,91,52,ink,2)+l(195,32,195,52,ink,2)+p('M86 81H200Q217 99 222 125H202A9 9 0 0 0 202 143H222Q217 169 200 184H86Q69 169 64 143H84A9 9 0 0 0 84 125H64Q69 99 86 81Z')+circ(143,134,10)+center(38,134,248,134)+center(143,65,143,200)+dim(64,125,222,125,215,'⌀30')+t(143,234,'直径数值前加 ⌀，表示同一圆柱外径',green,11),'外径应标直径符号 Ø30');
+ const keyWay=()=>svg(280,228,p('M116 30H164V72 A58 58 0 1 1 116 72Z')+center(140,14,140,204)+center(60,126,220,126)+dim(116,30,164,30,18,'8')+vdim(164,30,140,184,238,'33.3')+t(140,220,'从槽顶量到圆孔对边，便于检验',green,11),'图二为便于测量的正确键槽深度尺寸标注');
+ const arch=()=>svg(280,236,p('M62 192V102A70 70 0 0 1 202 102V192H174V177H90V192Z')+circ(132,102,35)+center(132,14,132,205)+center(40,102,224,102)+l(109,42,75,16,green)+l(75,16,42,16,green)+arr(109,42,-.79,-.61,green)+t(55,12,'R18',green)+l(107,127,157,77,green)+arr(107,127,.707,-.707,green)+arr(157,77,-.707,.707,green)+l(157,77,210,44,green)+l(210,44,250,44,green)+t(231,40,'⌀18',green)+vdim(62,102,62,192,32,'24',grey)+vdim(202,177,202,192,232,'4',grey)+t(140,224,'外半圆 R18；完整圆孔 ⌀18',green,11),'外弧保留R18，孔用直径Ø18标注');
+ const plate=()=>{const shape=p('M44 23H244V63H44Z')+p('M44 91H244V183H44Z')+center(144,10,144,202)+center(30,137,258,137);let holes='';for(const x of [84,204])for(const y of [110,164])holes+=circ(x,y,12)+center(x-17,y,x+17,y)+center(x,y-17,x,y+17);for(const x of [84,204])holes+=l(x-12,23,x-12,63,grey,1,'4 3')+l(x+12,23,x+12,63,grey,1,'4 3')+center(x,14,x,71);return svg(288,252,shape+holes+dim(84,176,204,176,205,'21')+dim(44,183,244,183,235,'35'),'孔中心距21靠近图形、总长35在外侧');};
+ const moreReasonable=()=>{let x=48,y=65;
+ const shape=p('M48 170V115H78V82H113V96H144V82H179V115H210V170Z')+circ(92,143,16)+circ(166,143,16)+center(92,120,92,163)+center(166,120,166,163)+center(49,143,211,143);
+ return svg(315,230,shape+dim(113,82,144,82,69,'7')+dim(78,82,179,82,46,'25')+dim(48,115,210,115,22,'38')+dim(92,157,166,157,194,'17')+vdim(210,170,92,143,226,'8')+vdim(210,170,179,115,247,'17')+vdim(210,170,144,96,268,'21')+vdim(210,170,179,82,289,'25')+t(155,220,'从近到远安排小尺寸、大尺寸',green,11),'图一式标注，平行尺寸从小到大向外排列')};
+ const axis=()=>svg(302,272,p('M42 34H94V18H247V119H134V92H42Z')+center(68,18,68,135)+center(203,5,203,135)+circ(68,172,26)+circ(203,172,47)+p('M73 146L193 126 M73 198L193 218')+center(22,172,268,172)+center(68,138,68,228)+center(203,119,203,228)+dim(68,198,203,219,246,'24')+t(147,265,'24 是轴距，尺寸界线从两轴线引出',green,11),'轴距24由两中心线定位，而不是从实体边缘定位');
+ const data={
+  226:{title:'避免封闭尺寸链',note:'保留总长30、槽左距19和槽宽7。右端距离4由计算确定。不要同时标注四个相互约束的尺寸。',draw:groove},
+  228:{title:'避免封闭尺寸链',note:'同一形体，保留30、19和7即可；4是由其余尺寸计算得到的辅助尺寸。',draw:groove},
+  232:{title:'直径尺寸使用直径符号',note:'外径30是圆柱直径，改注⌀30。示意仅纠正题目所问的尺寸符号，其他未给数值不补造。',draw:diameterOuter},
+  237:{title:'改用便于检验的定位基准',note:'采用题图（2）的方式：槽宽8，槽顶到圆孔另一侧的总尺寸33.3，避免从不可直接接触的假想圆弧起量。',draw:keyWay},
+  241:{title:'完整圆孔用直径、外弧用半径',note:'外侧圆弧保留R18；内孔半径9换成直径⌀18。其余给定尺寸不改变。',draw:arch},
+  250:{title:'短尺寸靠内、长尺寸靠外',note:'孔中心距21放在靠近图形处，总长35放在外侧。保持孔与外形尺寸的端点正确。',draw:plate},
+  252:{title:'采用图（1）的尺寸排列',note:'较短尺寸放近、较长尺寸放远。示意保留题中尺寸数值，其他尺寸不补造。',draw:moreReasonable},
+  257:{title:'轴距从轴线定位',note:'24表示两圆柱中心距，应让尺寸界线对应中心线。上图为示意轮廓，重点是轴线与尺寸端点的对应。',draw:axis}
+ };
+
+ // Label references and local teaching diagrams distinctly from exact remakes.
+ const hidden=(a,b,c,d)=>l(a,b,c,d,grey,1.2,'5 4');
+ const rect=(x,y,w,h,clr=ink,sw=2)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+clr+'" stroke-width="'+sw+'"/>';
+ const arrow=(a,b,c,d,clr=green)=>{let z=Math.hypot(c-a,d-b)||1;return l(a,b,c,d,clr,1.2)+arr(c,d,(a-c)/z,(b-d)/z,clr)};
+ const hatch=(d,id,outline=ink,sw=2)=>'<defs><pattern id="'+id+'" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2M0 8L8 0M6 10L10 6" stroke="'+grey+'" stroke-width=".9"/></pattern></defs><path d="'+d+'" fill="url(#'+id+')" stroke="'+outline+'" stroke-width="'+sw+'" stroke-linejoin="round"/>';
+ const diagram=(body,caption,sub='',h=236)=>svg(320,h,t(160,16,caption,green,12)+body+(sub?t(160,h-8,sub,green,10):''),caption);
+ const ref=(qno,focus)=>()=>svg(320,275,'<image href="'+esc(src(qno-1,false))+'" x="10" y="20" width="300" height="230" preserveAspectRatio="xMidYMid meet"/>'+t(160,15,'题库例图 · 第'+qno+'题',green,12)+t(160,266,focus,green,11),'题库图形参考：'+focus);
+ const rec=(n,title,note,draw,kind='principle')=>data[n-1]={title,note,draw,kind};
+ const valid=(n,refNo,note,focus)=>rec(n,'否定式题干：原图可以成立',note,ref(refNo,focus),'valid');
+ const same=(n,refNo,title,note,focus)=>rec(n,title,note,ref(refNo,focus),'reference');
+ const slope=()=>diagram(p('M43 44H277V130H43Z M43 44H110L150 130 M210 44L170 130')+l(110,44,110,198,grey,.8,'3 3')+l(210,44,210,198,grey,.8,'3 3')+rect(43,162,234,43)+l(110,162,110,205,green,2)+l(210,162,210,205,green,2)+t(160,155,'向下投影',green),'转折点逐点对正','被遮挡时检查虚实线，不凭空增加棱');
+ const holeStep=()=>diagram(rect(64,43,192,122)+center(160,30,160,177)+hidden(111,43,111,84)+hidden(209,43,209,84)+hidden(132,84,132,165)+hidden(188,84,188,165)+l(111,84,132,84,green,2)+l(188,84,209,84,green,2)+circ(160,198,30)+circ(160,198,15)+center(118,198,202,198)+center(160,165,160,231)+t(160,98,'孔肩',green),'阶梯孔肩只到两级孔壁','可见性决定虚实线',248);
+ const drill=()=>diagram(hatch('M35 43H128V145L160 171L192 145V43H285V202H35Z','drillMat')+center(160,27,160,214)+l(123,43,123,115,ink,.9)+l(197,43,197,115,ink,.9)+l(123,115,128,115,ink,2)+l(192,115,197,115,ink,2)+l(128,115,192,115,green,2)+l(128,145,192,145,ink,1.7)+arrow(235,102,195,115)+t(246,95,'螺纹终止',green,10)+t(160,188,'钻尖',green,11),'螺纹终止与钻孔底分开','终止粗线；未攻丝孔段及钻尖留白');
+ const Lshape=()=>diagram(rect(41,38,98,97)+l(41,112,139,112,ink,2)+p('M190 38H214V112H280V135H190Z')+rect(41,168,98,38)+l(41,179,139,179,ink,2)+t(90,32,'主视',green)+t(235,32,'左视',green)+t(90,161,'俯视',green)+arrow(280,155,220,155),'角板根据观察方向投影','第一角画法：主视下方是俯视');
+ const flange=()=>diagram(circ(110,90,47)+circ(110,90,28)+center(52,90,168,90)+center(110,32,110,148)+p('M42 137L80 59Q110 34 140 59L178 137Z M42 170H178V190H125V210H95V190H42Z')+l(95,170,95,206,green,1.7)+l(125,170,125,206,green,1.7)+t(225,84,'孔轴方向',green)+arrow(211,92,170,92)+t(215,187,'伸出段',green)+arrow(205,192,126,198),'凸缘与支承边界','沿轴线的视图表现圆柱伸出量');
+ const ear=()=>diagram(p('M35 40H68V145H252V40H285V178H35Z')+hidden(35,66,68,66)+hidden(35,91,68,91)+hidden(252,66,285,66)+hidden(252,91,285,91)+hidden(35,126,68,126)+hidden(252,126,285,126)+center(25,78,295,78)+center(25,132,295,132)+t(160,117,'两耳间为空',green)+t(160,206,'各孔分别投影',green),'双耳孔壁逐段投影','两耳间空隙不能画作连续实体');
+ const threeAlign=()=>diagram(rect(43,44,94,76)+rect(43,142,94,62)+rect(181,44,96,76)+l(70,44,70,204,green,1,'4 3')+l(110,44,110,204,green,1,'4 3')+l(43,64,277,64,grey,.9,'4 3')+l(43,102,277,102,grey,.9,'4 3')+t(90,32,'主视',green)+t(229,32,'左视',green)+t(90,135,'俯视',green)+t(227,162,'高平齐',green)+t(227,182,'长对正',green),'三视图逐点投影','轮廓、孔、槽和线位相互核对');
+ const radius=(r='R12')=>diagram(p('M55 170 A105 105 0 0 1 265 170Z')+center(160,55,160,185)+center(42,170,278,170)+arrow(160,170,224,87)+l(224,87,250,50,green)+l(250,50,286,50,green)+t(266,44,r,green,13)+t(160,201,r[0]==='S'?'S 表示球面':'尺寸线通过圆心',green),'圆弧与球面半径','尺寸线沿半径指向真实圆弧');
+ const sphereDiameter=()=>diagram(circ(160,119,84)+center(65,119,255,119)+center(160,23,160,215)+l(84,155,236,83,green,1.2)+arr(84,155,.90,-.43,green)+arr(236,83,-.90,.43,green)+t(190,144,'S⌀24',green,13),'球面直径的标法','尺寸线经过球心；S 表示球面');
+ const inclined=()=>diagram(p('M58 170L136 54L222 170H58Z')+circ(136,77,15)+l(136,54,156,41,grey,.8)+l(222,170,242,157,grey,.8)+l(156,41,242,157,green,1.2)+arr(156,41,.60,.80,green)+arr(242,157,-.60,-.80,green)+'<text x="210" y="96" fill="'+green+'" font-size="13" transform="rotate(53 210 96)">22</text>','斜边长度沿斜边标注','尺寸线平行于被量斜边，界线垂直');
+ const overallRound=()=>diagram(p('M122 48H262V168H122A60 60 0 0 1 122 48Z')+circ(122,108,30)+center(48,108,275,108)+center(122,32,122,181)+dim(62,108,262,168,205,'37'),'圆弧端总长定位','总长从圆弧最外切点到右端面');
+ const slotWidth=()=>diagram(circ(145,109,78)+p('M118 36V182 M172 36V182')+center(48,109,241,109)+center(145,21,145,197)+dim(118,182,172,182,212,'槽宽')+t(244,78,'球面尺寸',green,10)+arrow(249,86,217,87),'槽宽与曲面尺寸分开','不将槽端弦长当作完整球径');
+ const cylinderDia=()=>diagram(rect(66,38,188,76)+center(160,25,160,124)+dim(66,38,254,38,22,'⌀d')+circ(160,172,50)+center(97,172,223,172)+center(160,115,160,229),'圆柱直径与槽宽不可混标','d为示意变量，不补造原题数值',248);
+ const fourHoles=(mode)=>{let b=rect(45,49,230,117)+center(160,31,160,184)+center(29,107,291,107);for(const x of [91,229])for(const y of [75,140])b+=circ(x,y,12)+center(x-17,y,x+17,y)+center(x,y-17,x,y+17);if(mode==='vertical')b+=vdim(275,75,275,140,292,'14')+vdim(275,49,275,166,312,'24');else if(mode==='chain')b+=dim(45,166,91,140,191,'7')+dim(91,140,229,140,191,'21')+dim(229,140,275,166,191,'7');else b+=dim(91,140,229,140,190,'中心距')+dim(45,166,91,140,213,'7');return diagram(b,'孔组从中心和基准定位','短尺寸靠内；长尺寸在外',248)};
+ const holeDia=()=>diagram(p('M45 150L98 61Q160 11 222 61L275 150H45Z')+circ(160,83,38)+circ(160,83,19)+center(113,83,207,83)+center(160,31,160,157)+l(146,96,174,70,green,1.2)+arr(146,96,.73,-.68,green)+arr(174,70,-.73,.68,green)+arrow(223,35,175,68)+t(243,32,'⌀d',green)+rect(45,178,230,35)+hidden(141,178,141,213)+hidden(179,178,179,213),'圆孔直径在圆形视图标注','d为示意量，不改原图数值');
+ const localSection=(shoulder=false)=>diagram(p('M36 52H126V70H285V174H126V192H36Z')+hatch('M36 52H76Q62 70 72 87Q84 103 73 121Q61 142 75 159Q83 175 76 192H36Z','localmat')+p('M76 52Q62 70 72 87Q84 103 73 121Q61 142 75 159Q83 175 76 192',green,1.5)+l(126,52,126,70,ink,2.7)+l(126,174,126,192,ink,2.7)+center(21,122,300,122)+t(90,35,'细波浪线',green)+arrow(87,40,73,63)+t(207,204,'台肩保留粗实线',green,10)+arrow(194,197,126,182),shoulder?'台肩与局部剖界线分开':'局部剖界线不用轴线','波浪线在实体内，中心线用细点画线');
+ const steppedCut=()=>diagram(rect(34,37,252,98)+circ(83,65,19)+circ(210,105,18)+p('M20 65H159V105H300',green,2)+t(35,54,'A',green)+t(287,94,'A',green)+t(159,87,'A',green)+hatch('M35 166H64V211H35Z','stp1')+hatch('M102 166H192V211H102Z','stp2')+hatch('M228 166H285V211H228Z','stp3')+t(160,154,'A—A 剖视局部',green,10),'转折位于两孔之间的实料','剖切完整穿过孔轴，孔两壁完整');
+ const bottomBase=()=>diagram(rect(35,35,250,82)+circ(65,54,9)+circ(65,98,9)+circ(255,54,9)+circ(255,98,9)+center(25,76,295,76)+l(28,76,292,76,green,1.3,'8 3')+t(160,70,'A—A',green)+hatch('M35 164H285V199H35Z','baseSec')+t(160,153,'纵剖底板（未切到角孔）',green,11),'不把未剖切的角孔画入剖面','底板连续，剖面线不断开');
+ const holesVisible=()=>diagram(hatch('M40 37H130V79H112V192H40Z','visible1')+hatch('M280 37H190V79H208V192H280Z','visible2')+p('M130 37V79H112V192 M190 37V79H208V192',green,2.6)+center(160,24,160,209)+arrow(250,89,208,79)+t(253,84,'孔肩',green,11)+t(160,141,'孔腔留白',green),'剖开后可见孔壁改用粗实线','未剖开时才根据可见性使用虚线');
+ const rib=()=>diagram(hatch('M36 162H140V210H36Z','ribbase')+hatch('M140 42H180V83H195V210H140Z','ribwall')+hatch('M280 42H240V83H225V210H280Z','ribwall2')+p('M62 162L140 58V162Z',green,2.3)+l(140,42,140,210,green,2.5)+center(210,28,210,225)+t(101,146,'纵肋留白',green,10)+arrow(93,116,126,105),'纵肋留白并保持交线共线','肋与底板、圆筒真实交界用粗实线',246);
+ const rotatedCut=()=>diagram(circ(165,125,91)+circ(165,125,49)+circ(165,125,25)+circ(115,54,12)+circ(242,125,12)+circ(165,200,12)+p('M100 34L165 125V223',green,1.8)+arrow(100,34,82,49)+arrow(165,223,139,223)+t(80,30,'A',green)+t(177,120,'A',green)+t(177,223,'A',green),'折转剖切的标记','转折与两端字母一致；方向按观察箭头',250);
+ const avoidCircle=()=>diagram(rect(50,40,220,160)+hatch('M50 40H87V200H50Z','avoid')+p('M87 40Q97 64 87 88T87 136T87 184L87 200',green,1.4)+circ(167,120,48)+circ(167,120,23)+center(104,120,228,120)+center(167,57,167,187)+t(66,220,'左壁局部剖',green,10)+t(180,220,'圆孔轮廓完整',green,10),'波浪线避开真实孔口','局部剖不任意截断相邻孔轮廓',246);
+ const slotEnd=()=>diagram(rect(32,77,156,82)+p('M50 118A21 21 0 0 1 71 97H140A21 21 0 0 1 140 139H71A21 21 0 0 1 50 118Z')+circ(227,118,61)+circ(227,118,37)+center(20,118,297,118)+hatch('M161 95H174V141H161Z','slotwall',green,1.2)+arrow(181,70,168,99)+t(195,63,'保留槽端壁',green),'槽端与内壁之间保留实料','按俯视内外圆弧分别投端点');
+ const omitFold=()=>diagram(hatch('M39 52H281V180H39Z','continuous')+l(160,52,160,180,green,1,'4 4')+t(160,128,'这里只是换位位置',green,12)+t(160,144,'不画实体棱线',green,11)+t(160,199,'剖面线跨越转折处连续',green),'阶梯剖不画换位线','不要把假想剖切面当作真实棱');
+ const removed=()=>diagram(circ(80,118,51)+circ(80,118,32)+circ(239,118,38)+circ(239,118,22)+p('M80 67L145 74 M175 77L239 80 M80 169L145 162 M175 159L239 156')+center(18,118,301,118)+hatch('M151 80Q145 86 145 94V145Q145 152 151 157H163Q169 151 169 145V94Q169 86 163 80Z','crossbar',ink,2.5)+t(160,190,'移出断面轮廓：粗实线',green),'断面轮廓宽度按配置区分','剖面线为细实线，原实体边线正确');
+ const keyedSection=()=>diagram(rect(35,77,124,82)+p('M79 106H117Q128 106 128 118T117 130H79Q68 130 68 118T79 106Z')+center(26,118,180,118)+arrow(110,58,87,58)+arrow(110,178,87,178)+t(119,55,'A',green)+t(119,190,'A',green)+hatch('M232 78A40 40 0 1 1 232 158A40 40 0 0 1 194 131L208 131V105H194A40 40 0 0 1 232 78Z','keycross')+t(233,66,'A—A',green)+center(183,118,282,118),'按箭头方向确定键槽方位','缺口在左侧，不要反向观察');
+ const overlappingL=()=>diagram(p('M34 55H286 M34 178H286 M34 150H286')+p('M34 55Q24 76 34 103T34 150 M286 55Q276 76 286 103T286 150',ink,1)+hatch('M169 55Q150 61 150 78V136Q150 150 134 150H75Q66 158 66 178H169Z','overL',ink,.9)+l(34,150,286,150,green,2.6)+arrow(169,40,129,40)+arrow(169,193,129,193)+t(160,213,'底板上表面粗实线连续',green),'重合断面不打断原视图','断面细轮廓，原棱线贯通');
+ const coplanar=()=>diagram(l(20,116,300,116,grey)+t(18,111,'X',grey)+t(303,111,'O',grey)+p('M45 86L126 36L243 81L164 99Z M45 151L126 205L243 163L164 137Z')+l(45,86,243,81,green)+l(126,36,164,99,green)+l(45,151,243,163,green)+l(126,205,164,137,green)+l(150,81,150,164,red,1,'4 3')+t(158,77,"m′",green)+t(158,176,'m',green),'共面检验：同一交点须投影对应','若对角线交点不长对正，四点不共面',244);
+ const planeParallel=()=>diagram(p('M30 77L100 36L145 87Z M175 77L245 36L290 87Z M30 147L100 119L145 191Z M175 147L245 119L290 191Z',green,2)+t(100,213,'平面一',green)+t(245,213,'平面二',green),'两组相交方向分别平行','只满足一组方向不足以证明平面平行');
+ const smooth=()=>diagram(p('M49 183V68Q49 41 76 41H245')+l(49,68,49,25,grey,.9)+l(76,41,25,41,grey,.9)+circ(49,41,2,1)+arrow(110,79,50,42)+t(139,86,'理论交点',green)+dim(49,41,245,41,19,'L'),'圆滑过渡的理论交点','细实线延长；不是实际轮廓');
+ const fullDim=()=>diagram(rect(68,55,184,82)+center(160,30,160,181)+dim(68,137,252,137,170,'40')+t(160,203,'只画一半，尺寸仍为40',green,12),'对称图形标注完整尺寸','简化形状不等于实际尺寸减半');
+ const numberClear=()=>diagram(rect(55,55,210,78)+l(160,25,160,89,grey,.8)+l(160,110,160,165,grey,.8)+dim(55,133,265,133,102,'40')+'<rect x="146" y="88" width="28" height="14" fill="white"/>'+t(160,99,'40',green,13)+t(160,190,'图线在尺寸数字处断开',green),'尺寸文字清晰可读','不得用其他图线穿过尺寸数字');
+ const dimSeparate=(ext)=>diagram(rect(55,42,210,110)+(ext?center(160,30,160,205):'')+dim(55,152,ext?160:265,152,190,ext?'位置尺寸':'L'),ext?'尺寸界线可以借用中心线':'尺寸线不可借用实体边','尺寸界线与尺寸线含义不同');
+ const onePlane=()=>diagram(p('M40 124L174 83L279 131L145 173Z')+p('M40 61L174 20L279 68L145 110Z',green,2)+circ(159,70,3,1)+t(174,64,'P',green)+l(159,70,159,136,grey,1,'4 3')+t(173,198,'过点 P 平行于已知面：唯一',green,11),'平行平面的唯一性','给定平面方向和一点确定唯一平面');
+ const titleBlock=()=>diagram(rect(24,33,272,177)+rect(39,47,242,149)+rect(171,144,110,52,green,1.8)+l(171,161,281,161,green)+l(171,179,281,179,green)+l(220,144,220,196,green)+t(225,155,'标题栏',green,11)+t(225,173,'名称 / 比例',green,9)+t(225,190,'签名 / 日期',green,9),'标题栏位于右下角','先确定正常读图方向');
+ const horizontalLine=()=>diagram(l(20,120,300,120,grey)+t(15,116,'X',grey)+t(302,116,'O',grey)+l(74,68,245,68,green,2.5)+l(74,158,245,204,green,2.5)+l(74,68,74,158,grey,.8,'4 3')+l(245,68,245,204,grey,.8,'4 3')+t(66,60,"a′",green)+t(253,60,"b′",green)+t(68,171,'a',green)+t(252,217,'b',green)+t(160,49,'V 面投影平行 X 轴',green),'水平线与 H 面平行','H 面投影为实长，方向可以倾斜',248);
+ const drillFace=()=>diagram(hatch('M84 134L168 50L283 50V205H84Z','drillFace')+p('M84 134L104 114L188 198L208 178L124 94L144 74')+l(124,94,104,114,green,2.5)+center(74,84,192,202)+p('M103 114L114 125L125 114',green,1.4)+t(124,45,'90°',green,14)+arrow(128,53,114,111),'斜面钻孔的合理结构','先形成与孔轴垂直的入刀面');
+ const transitions=()=>diagram(p('M38 60H95Q110 60 110 76V154Q110 168 124 168H282V201H38Z M110 85L235 168')+l(110,98,223,167,green,1.15)+t(160,218,'过渡线近轮廓处留隙',green),'圆角区用细过渡线','不要把圆滑接合线延长到外轮廓',248);
+ const duplicateDim=()=>diagram(rect(54,46,212,79)+rect(54,155,212,45)+dim(54,125,266,125,142,'40'),'同一尺寸通常标注一次','其他视图不重复标40',242);
+ valid(1,1,'题干带“不能够”，标准答案为错，表示原三视图可以完整表达，原图不应被改动。','检查斜棱及缺口对应');
+ valid(6,12,'第12题同形肯定式为对，核对半圆缺口两端与主视底脚的对应。','半圆缺口与底脚');
+ valid(7,7,'否定陈述为错，表示原三视图能够表达；圆孔、底座和立板厚度相互对应。','圆孔与底脚相互投影');
+ [8,17,18].forEach(n=>valid(n,11,'第11题同形肯定式为对，横孔、上槽和底部凹槽共同确定形体。','上槽、横孔、底部凹槽'));
+ valid(10,12,'第12题同形图明确为能够完整表达；保留原视图。','半圆槽与两侧底脚');
+ rec(2,'斜切与缺口逐点对正','斜切面端点向俯视投影，不用不对应的线代替缺口。本图局部示意，不冒充整套复原。',slope);
+ rec(3,'斜切面保留平顶与缺口','平顶、削面和缺口是不同边界，逐点对应。',slope);
+ rec(5,'不同投影不能强行视为同件','原题判断两组图是否同件；孔位、筋板、底板只要一处不一致，就不能视为同件。',threeAlign);
+ same(13,15,'修正阶梯孔肩投影','第15题为同形正确对照，孔肩与两级孔壁对应。','同形阶梯孔');
+ same(14,247,'重复槽简化画法','同形第247题中首项、相邻项、末项及数量能明确重复槽分布。','七个重复长圆槽');
+ rec(16,'斜面与槽的交线','斜面和槽的交点按投影确定，可见线粗实、被挡线虚线。',slope);
+ rec(20,'钻孔与盲螺纹分开','有效螺纹终点与钻孔终点不同，钻尖按锥形绘制。',drill);
+ rec(21,'阶梯孔主、左视投影','孔肩水平，两级孔壁分别对应俯视大、小圆。',holeStep);
+ same(23,22,'恢复六个基本视图配置','同形第22题：第一角画法中仰视在上、俯视在下，右视在左、左视在右。','第一角六视图位置');
+ rec(25,'按箭头确定角板方向','沿主视方向确定 L 形方位，本图只说明配置原则。',Lshape);
+ rec(26,'清楚表达凸缘伸出段','轴线方向投影应表现圆柱伸出量，并确认相接处棱线。',flange);
+ rec(27,'底板与立板边界分别投影','立板厚度在俯视表现，圆角和被挡轮廓按三视图对应。',threeAlign);
+ rec(28,'同轴孔分段虚线','两耳上孔分别投影，中间为空；另一通孔要独立表达。',ear);
+ rec(228,'球面半径标注','若原零件为半球，R12需明确为SR12，尺寸线沿半径方向。',()=>radius('SR12'));
+ rec(230,'斜边尺寸线平行斜边','22沿被量斜边方向标注，界线从端点引出。',inclined);
+ rec(236,'否定式题干：标注可以成立','原题为尺寸标注不合理，判错；第234题为同类正例，核对孔位、圆弧及底面基准。',ref(234,'各视图分配尺寸'),'valid');
+ rec(241,'圆端长度最外切点定位','若37为总长，应从外切点到右端；具体判错细节按课堂规则复核。',overallRound);
+ rec(243,'半球直径带球面符号','若24是球面直径，标S⌀24；不能把槽弦长直接当作球径。',sphereDiameter);
+ rec(245,'圆柱直径和槽宽区分','原图数值24，不是解析中的26。用d说明直径标法；槽宽从实际边界标注。',cylinderDia);
+ same(246,247,'重复槽表示完整规律','同形第247题的首项、相邻项及末项说明重复排列。','七槽简化表达');
+ rec(248,'球面与切槽尺寸分开','槽端弦长不能当作球径，槽宽深度与球面大小分别标。',slotWidth);
+ rec(249,'孔组从孔中心定位','用中心距和一侧基准，未提供的中心距不编造数值。',()=>fourHoles('center'));
+ rec(250,'竖向孔距与外形尺寸分层','孔中心引出14、板边引出24；小尺寸在里，大尺寸在外。',()=>fourHoles('vertical'));
+ rec(254,'连续孔距尺寸界线清楚','7、21、7由板边和孔中心限定，箭头独立清楚。',()=>fourHoles('chain'));
+ rec(259,'球面半径标真实轮廓','原图R12并非解析的R17；如果为半球，应标SR12，沿半径引出。',()=>radius('SR12'));
+ rec(260,'孔径标在圆形视图','槽宽19等长度不可擅改为直径；孔径选圆形实形视图标⌀d。',holeDia);
+ rec(262,'轴端直径和圆弧半径区分','圆柱直径用⌀d，弧形连接处用实际弧半径。局部规则图。',cylinderDia);
+ valid(348,348,'否定式题干判错表示原剖视关系成立，连通孔口不能封死。','相交孔保持连通');
+ valid(375,375,'否定式题干判错表示原图成立，阶梯孔与横孔连通处保持开通。','连通孔口保持开通');
+ rec(351,'局部剖分界不用轴线','细波浪线限定剖切范围，中心线仍用细点画线。',()=>localSection(false));
+ rec(353,'真实台肩保留粗实线','波浪线移到实体内，不替代台肩竖直粗实线。',()=>localSection(true));
+ rec(354,'阶梯剖在实料中转折','转折置于两孔之间且完整经过孔轴，孔壁不应只剩一侧。',steppedCut);
+ rec(355,'未切到的角孔不画入剖面','纵向中心面未穿过角孔，底板应连续。',bottomBase);
+ rec(356,'剖后可见孔壁和孔肩','槽底孔壁变为可见后用粗实线，孔腔留白。',holesVisible);
+ rec(363,'螺纹终止线用粗实线','有效螺纹终止与钻孔圆柱段终止不同，下部有光孔及钻尖。',drill);
+ rec(364,'局部剖增加波浪线','不要用轴线作分界，实体内的细波浪线才是剖面线终点。',()=>localSection(false));
+ rec(366,'纵肋交线与圆柱轮廓共线','下段竖线与上方外轮廓共线，肋留白。原题还有单独的精确局部改线示意。',rib);
+ rec(367,'纵剖加强肋留白','沿肋长度剖切，肋内不画剖面线，分界保留粗实线。',rib);
+ rec(368,'剖切转折标记完整','转折位置标相应符号及字母A，箭头方向与切面对应。',rotatedCut);
+ rec(369,'肋根与立壁分界','删去纵肋内剖面线，真实交界用粗实线，周围实体正常剖切。',rib);
+ same(370,365,'使用图（2）的旋转剖标记','第365题同一组图：图（2）下端箭头向左，斜段箭头垂直于剖切线。','采用图（2）');
+ rec(371,'局部剖范围避开孔口','只剖需要表达的左壁，不要任意截掉相邻完整圆孔。',avoidCircle);
+ rec(372,'保留长圆槽端壁','按槽的内外弧分别投出端点，保留槽右端实体厚度。',slotEnd);
+ rec(374,'阶梯剖不画换位线','换位位置无实际棱，删多余竖线，剖面线连续。',omitFold);
+ same(438,441,'重合断面线宽','同一连杆第441题：视图内的断面轮廓用细实线，原轮廓不断开。','重合断面：细轮廓');
+ rec(439,'移出断面用粗实线','视图在断面处中断，断面轮廓粗实，内部斜线为细实。',removed);
+ rec(440,'键槽断面按箭头观察','按A处箭头观察，缺口应在左侧；不能反向观察。',keyedSection);
+ rec(442,'重合断面保留贯通线','底板上缘粗实线穿过L形断面，不因剖面线断开。',overlappingL);
+ rec(444,'左箭头重合断面贯通线','按左向箭头保留L形断面位置和底板上缘粗实线。',overlappingL);
+ same(445,443,'重合断面保留连续原线','第443题同向L形正确对照：原视图边线贯通。','原视图连续');
+ rec(474,'四点共面的投影判据','给定四点不共面，检验对角线交点正俯投影是否长对正；不移动原点。',coplanar);
+ rec(477,'四点共面检查交点','两条相交对角线的交点须在两投影长对正，本题不满足。',coplanar);
+ rec(478,'平面平行的判据','各取两条相交线，两组方向都需分别平行；题图仅满足部分关系。',planeParallel);
+ rec(521,'光滑过渡理论交点','相邻轮廓细实线延长求交，从理论点引尺寸界线。',smooth);
+ rec(523,'圆弧半径线经过圆心','半径标注在圆弧实形上，沿半径方向引出。',()=>radius('R'));
+ rec(524,'工程图汉字用规范长仿宋','题干的长黑体规定错误；此图为设备字体近似示意。',()=>diagram('<text x="160" y="100" font-family="FangSong,SimSun,serif" text-anchor="middle" font-size="38" fill="'+ink+'">机械制图</text>'+t(160,141,'长仿宋体（字形示意）',green)+l(40,157,280,157,grey,1),'图样汉字：长仿宋体','具体字高、字宽按制图规范'));
+ rec(526,'对称简化不缩减实际尺寸','图形可简化，但尺寸数值仍表示完整机件。',fullDim);
+ rec(527,'尺寸数字不被图线穿过','遇到图线经过数字，应断开或调整，确保清楚。',numberClear);
+ rec(528,'尺寸界线可借用轮廓和中心线','尺寸界线可直接借用合适的轮廓、轴线或对称中心线。',()=>dimSeparate(true));
+ rec(530,'尺寸线必须单独绘制','尺寸线是独立的细实线与终端，不可用轮廓线替代。',()=>dimSeparate(false));
+ rec(534,'过一点作平行平面唯一','平面法向和一点确定唯一平面。',onePlane);
+ same(536,548,'半球半径应为SR8','R8只表示弧半径，第548题用SR8明确半球面。','S 表示球面');
+ [540,541].forEach(n=>rec(n,'标题栏位于正常读图方向右下角','正常看图时标题栏应在图框右下角，不在左下。',titleBlock));
+ rec(542,'水平投影为实长，不必平行X轴','水平线平行H面；正面投影与X轴平行，水平投影方向任意。',horizontalLine);
+ rec(546,'斜钻孔先建垂直入刀面','采用图（2）结构，钻入面垂直孔轴，避免斜向入刀。',drillFace);
+ rec(550,'圆角过渡线端部留隙','实际为圆滑相接，过渡线不画成封闭的真实棱边。',transitions);
+ same(551,549,'圆滑过渡线正确画法','第549题同类正例，过渡线靠近轮廓处留隙。','圆角过渡线端部留隙');
+ rec(570,'同一尺寸通常只标一次','选择要素表达最清楚的视图，不在各视图重复标同一数值。',duplicateDim);
+
+ return Object.freeze(data);
+})();
+function renderCorrectDrawing(q, target){
+ const c=correctedDrawing[q.i];if(!c)return;
+ const section=document.createElement('section');section.className='correct-drawing';section.setAttribute('aria-label','正确画法对照');
+ const h=document.createElement('h3');h.textContent=(c.kind==='valid'?'判断辨析 · ':'正确画法 · ')+c.title;section.append(h);
+ const grid=document.createElement('div');grid.className='correct-drawing-grid';
+ const orig=document.createElement('figure');const oc=document.createElement('figcaption');oc.textContent=c.kind==='valid'?'原题（否定式题干）':'原题';orig.append(oc);
+ const im=new Image();im.alt='第 '+(q.i+1)+' 题原图';im.loading='lazy';im.src=src(q.i,false);orig.append(im);grid.append(orig);
+ const correct=document.createElement('figure');const cc=document.createElement('figcaption');cc.textContent=c.kind==='valid'?'原图成立 · 核对要点':c.kind==='reference'?'题库正确参考图':c.kind==='principle'?'正确局部原理示意':'改正后的画法';correct.append(cc);
+ correct.insertAdjacentHTML('beforeend',c.draw());grid.append(correct);section.append(grid);
+ const note=document.createElement('p');note.className='correct-drawing-note';note.textContent=c.note;section.append(note);
+ target.before(section);
+}

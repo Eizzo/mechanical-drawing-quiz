@@ -55,14 +55,14 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <svg width="140" height="125" viewBox="0 0 140 125" fill="none" stroke="#cfe1ff" stroke-width=".9"><path d="M15 55 75 25 135 55 75 86Z M15 55V70L75 101 135 70V55 M75 86V101M15 55V18L39 6 99 36V67L75 79V49L15 18 M75 49 99 36 M2 85 76 122M11 78 1 98M75 108 65 127M7 83 5 90M66 113 64 120"/><ellipse cx="54" cy="40" rx="9" ry="13" transform="rotate(-29 54 40)"/><path stroke-dasharray="5 3" d="M22 56 120 7M54 12V81M29 27 79 53"/></svg>
 <small>全库进度</small><div id="overall"></div></div><div class="chapter box" id="chapters"></div></aside>
 <main><div class="row between"><h1 id="title"></h1><div class="row"><b id="clock"></b><button id="submitExam" class="main" hidden onclick="finish()">交卷</button><button onclick="palette()">▦ 答题卡 <span id="progress"></span></button></div></div>
-<div class="row lab" id="labbar"><button onclick="weakness()">薄弱知识点排行</button><button onclick="sprint()">考前冲刺</button><button onclick="memoryChart()">遗忘曲线</button></div><div id="filters"  class="row"><select id="mobile" aria-label="章节"></select><select id="type" aria-label="题型"></select><select id="level" aria-label="难度"><option value="">全部难度</option><option value="1">基础</option><option value="2">进阶</option><option value="3">综合</option></select><select id="order" aria-label="顺序"><option>顺序练习</option><option>随机练习</option><option>智能复习</option><option>只看未做</option></select><span id="count" class="sub"></span><button onclick="begin()">重新组题</button></div>
+<div class="row lab" id="labbar"><button onclick="weakness()">薄弱知识点排行</button><button onclick="sprint()">考前冲刺</button><button onclick="memoryChart()">遗忘曲线</button></div><div id="filters"  class="row"><select id="mobile" aria-label="章节"></select><select id="type" aria-label="题型"></select><select id="level" aria-label="难度"><option value="">全部难度</option><option value="1">基础</option><option value="2">进阶</option><option value="3">综合</option></select><select id="order" aria-label="顺序"><option>顺序练习</option><option>随机练习</option><option>智能复习</option><option>只看未做</option></select><span id="count" class="sub"></span><button onclick="nextBlank()">下一道未做</button><button onclick="startFresh()">重新组题</button></div>
 <section id="task" class="box">
 <div class="row between bar"><div class="row"><b id="idnum"></b><span class="tag" id="tag"></span><small id="chapterName"></small></div>
 <div class="tools"><button id="solidBtn" onclick="openSolid(cur().i)">◇ 3D 模型</button><button onclick="zoom()" id="zoomBtn">＋ 放大</button><button onclick="pen('free')" id="freeBtn" title="按住拖动，松开完成一笔。再次点击退出">✎ 自由画笔</button><button onclick="pen('line')" id="penBtn" title="按住 Shift 吸附方向">直线</button><button hidden id="undoPen" onclick="undoStroke()">↶ 撤销</button><button id="dash" hidden onclick="dashed=!dashed;this.classList.toggle('active',dashed)">虚线</button><button hidden id="clear" onclick="pending=null;lines=[];draw()">清空</button><button id="write" onclick="openMemo()">✎ 笔记</button><button id="star" onclick="favorite()"></button></div></div>
 <div id="board"><div id="paper"><img id="pic" alt="题目截图" onclick="zoom()" draggable="false"><canvas hidden id="canvas"></canvas></div></div>
 <div class="answer pad"><div class="row between"><b id="hint"></b><small id="tip"></small></div>
 <div id="options"></div><div id="feedback" hidden></div>
-<div class="row between actions"><button id="prev" onclick="move(-1)">← 上一题</button><div class="row"><button id="peek" class="ghost" onclick="grade(true)">看解析</button><button id="go" class="main" onclick="advance()"></button><button id="next" onclick="move(1)">跳过 →</button></div></div>
+<div class="row between actions"><button id="prev" onclick="move(-1)">← 上一题</button><div class="row"><button hidden id="redoOne" onclick="redoOne()">重做本题</button><button id="peek" class="ghost" onclick="grade(true)">看解析</button><button id="go" class="main" onclick="advance()"></button><button id="next" onclick="move(1)">跳过 →</button></div></div>
 <details id="memo"><summary id="memoTitle">我的笔记</summary>
 <div class="row between"><select id="cause" aria-label="错因标签"></select><small id="saved" role="status"></small></div><textarea id="note" placeholder="记下容易漏看的棱线、孔位或标注规则…" rows="5" aria-label="本题笔记"></textarea>
 <div class="row"><button onclick="templateNote()">＋ 复盘模板</button><button id="copyIdea" onclick="addIdea()">摘录解析</button><button onclick="storeSketch()">保存当前画线</button><button id="showSketch" onclick="showSketch()">查看画线</button><button onclick="eraseMemo()">删除笔记</button></div></details></div>
@@ -113,9 +113,9 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <div><canvas id="solidView" aria-label="可拖动的三维模型，方向键旋转" tabindex="0"></canvas>
 <div class="srow" id="solidBar"></div>
 <div class="srow"><select id="solidClip" aria-label="剖切方向"><option value="">完整实体</option><option value="1">前后剖切</option><option value="0">左右剖切</option><option value="2">上下剖切</option></select><input aria-label="剖切位置" type="range" min="-95" max="95" value="0" id="solidDepth" disabled>
-<button id="solidMinus" aria-label="缩小">−</button><button id="solidPlus" aria-label="放大">＋</button><button id="solidReset">复位</button>
+<button id="secSnap">中心剖视</button><button id="hiddenLine" title="在完整实体的固定方向显示遮挡边" aria-pressed="true">虚线</button><button id="solidMinus" aria-label="缩小">−</button><button id="solidPlus" aria-label="放大">＋</button><button id="solidReset">复位</button>
 <select aria-label="同题示例" id="solidChoice"></select></div></div></div>
-<small id="solidNote"></small><small>拖动旋转，滚轮或双指缩放，点原图放大。橙色表示切到的材料，未套用肋板等特殊画法。</small>
+<small id="solidNote"></small><small>拖动旋转，滚轮或双指缩放，点原图放大。固定方向可显示隐藏边。橙色表示切口，中心剖视对部分纵肋留白。螺纹、旋转剖和阶梯剖以原图为准。</small>
 </dialog>
 <script>
 (()=>{
@@ -125,7 +125,7 @@ const views=[['立体',-34,26],['主',0,0],['俯',0,90],['左',-90,0],['右',90,
 function getData(){
  if(window.solidData)return Promise.resolve(window.solidData)
  return load||(load=new Promise((resolve,reject)=>{
- let s=document.createElement('script');s.src='modelData.js';s.onload=()=>resolve(window.solidData);s.onerror=()=>{load=null;reject(Error('模型资源未加载，请重试'))};document.head.append(s)
+ let s=document.createElement('script');s.src='modelData.js?v=3d2';s.onload=()=>resolve(window.solidData);s.onerror=()=>{load=null;reject(Error('模型资源未加载，请重试'))};document.head.append(s)
  }))
 }
 async function decode(k){
@@ -139,6 +139,12 @@ function queue3(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(dlg.open&&mesh
 function view(i){
  which=i; yaw=views[i][1]*Math.PI/180;pitch=views[i][2]*Math.PI/180;queue3()
 }
+el('secSnap').onclick=()=>{
+ let side=[395,400,438,439,441,440,446,447,448,449,450,451,453,454,455,456,457,458,460,463,464,466,468,471,472,473].includes(active+1)
+ clip.value=side?'0':'1';depth.disabled=false;depth.value=0;view(side?3:1)
+}
+let showDashed=true
+el('hiddenLine').onclick=()=>{showDashed=!showDashed;queue3()}
 function reset(){scale3=1;clip.value='';depth.disabled=true;depth.value=0;view(0)}
 async function choose(){
  let s=++serial;mesh=null;ctx.clearRect(0,0,cv3.width,cv3.height);reset()
@@ -158,7 +164,7 @@ window.openSolid=async i=>{
  list=links[i];if(!list)throw Error('本题没有可还原的零件')
  el('solidName').textContent='第 '+(i+1)+' 题 · '+list[0]
  choice.innerHTML=list.slice(1).map((k,j)=>'<option value="'+j+'">示例 '+(j+1)+'</option>').join('');choice.hidden=list.length<=2
- let text=i>=473&&i<=518?'空间关系示意，未复原题目中的点位标号。':'按考点简化的参考模型，尺寸、朝向及局部结构可能与原图不同。'
+ let text=i>=473&&i<=518?'空间关系示意，未复原题目中的点位标号。':'几何示意，原图中的错误画法、备选项和省略的尺寸不一定与模型相同。'
  if([552,553,554,555,556,557,571,572,595,596,597,598].includes(i))text+='螺纹仅示意基本外形。'
  const grouped=i>=222&&i<=225
  if(grouped)Array.from(choice.options).forEach((o,j)=>o.textContent=(i<=223?'几何体 ':'图样 ')+(j+1))
@@ -166,7 +172,7 @@ window.openSolid=async i=>{
  await choose()
  }catch(e){el('solidName').textContent=e.message}
 }
-views.forEach(([title],i)=>{let b=document.createElement('button');b.textContent=title+(i?'视':'');b.onclick=()=>view(i);el('solidBar').append(b)})
+views.forEach(([title],i)=>{let b=document.createElement('button');b.textContent=title+(i?'视':'');b.onclick=()=>{if(i>0&&clip.value){clip.value='';depth.value=0;depth.disabled=true}view(i)};el('solidBar').append(b)})
 choice.onchange=choose
 function zoom3(v){scale3=Math.max(.45,Math.min(4,scale3*v));queue3()}
 el('solidPlus').onclick=()=>zoom3(1.2);el('solidMinus').onclick=()=>zoom3(1/1.2);el('solidReset').onclick=reset
@@ -191,6 +197,73 @@ dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.target===cv3&&e.key.
 new ResizeObserver(queue3).observe(cv3)
 // Orthographic software rasterizer. Keep the nearest surface after clipping.
 // A back-facing first hit means the ray started inside a closed solid at the cut.
+// Adjacent face normals distinguish real creases and silhouette generators
+// from tessellation diagonals on flat faces and cylindrical walls.
+function topology({t,v}){
+ const table=new Map(),edges=[]
+ for(let k=0;k<t.length;k+=3){
+  let a=t[k]*3,b=t[k+1]*3,c=t[k+2]*3
+  let u=v[b]-v[a],f=v[b+1]-v[a+1],g=v[b+2]-v[a+2],x=v[c]-v[a],y=v[c+1]-v[a+1],h=v[c+2]-v[a+2]
+  let n=[f*h-g*y,g*x-u*h,u*y-f*x],length=Math.hypot(...n)
+  if(length<1e-9)continue
+  n=n.map(j=>j/length)
+  for(let [l,r] of [[a,b],[b,c],[c,a]]){
+   let key=Math.min(l,r)*1e6+Math.max(l,r)
+   let m=table.get(key)
+   if(!m)table.set(key,n)
+   else{
+    let dot=n[0]*m[0]+n[1]*m[1]+n[2]*m[2]
+    if(dot<.99999)edges.push([l,r,m,n,dot])
+    table.delete(key)
+   }
+  }
+ }
+ return edges
+}
+function hiddenLines(p,z,w,h,r,sa,ca,sb,cb){
+ mesh.edges??=topology(mesh)
+ const facing=n=>(sa*n[0]-ca*n[1])*cb+sb*n[2]
+ ctx.save();ctx.beginPath()
+ for(let [a,b,m,n,dot] of mesh.edges){
+  let u=facing(m),v=facing(n)
+  if(dot>.94&&(Math.min(u,v)>=-1e-5||Math.max(u,v)<-1e-5))continue
+  let dx=p[b]-p[a],dy=p[b+1]-p[a+1],dz=p[b+2]-p[a+2],len=Math.ceil(Math.hypot(dx,dy))
+  if(!len)continue
+  let last=false
+  for(let j=0;j<=len;j++){
+   let t=j/len,x=p[a]+t*dx,y=p[a+1]+t*dy,X=Math.round(x),Y=Math.round(y),i=X+Y*w
+   let gap=z[i]-(p[a+2]+t*dz)
+   let phase=(Math.abs(dx)>=Math.abs(dy)?x:y)/Math.max(1,w/cv3.clientWidth)
+   let behind=(phase%11)<7&&X>1&&X<w-2&&Y>1&&Y<h-2&&gap>Math.max(.001,2.5/r)&&z[i-1]>-9&&z[i+1]>-9&&z[i-w]>-9&&z[i+w]>-9
+   if(behind){if(!last)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+   last=behind
+  }
+ }
+ ctx.lineWidth=Math.max(1,w/cv3.clientWidth*1.15);ctx.setLineDash([]);ctx.strokeStyle='#173348';ctx.stroke();ctx.restore()
+}
+
+// Traces in the section plane for the special longitudinal-rib convention.
+// Profile coordinates follow the CSG definitions. Do not apply to transverse cuts.
+function outlineRibs(w,h,r,sx,sy){
+ if(+depth.value!==0)return
+ let n=active+1,polys=[],span
+ if(clip.value==='1'&&which===1){
+  if([356,366,367,369].includes(n)){span=65;polys=[[[18-32.5,9-16],[29-32.5,9-16],[29-32.5,27.333-16]]]}
+  if([425,434].includes(n)){span=64;polys=[-1,1].map(i=>[[32*i,-9],[14*i,-9],[14*i,15.63]])}
+  if(n===362){span=60;polys=[-1,1].map(i=>[[27.93*i,-13],[15*i,-13],[15*i,16.8]])}
+ }
+ if(clip.value==='0'&&which===3&&[395,400].includes(n)){
+  span=30;polys=[-1,1].map(i=>[[-7,26.5*i],[-7,12*i],[12.55,12*i]])
+ }
+ if(!span)return
+ let k=2*r*mesh.max[which===3?1:0]/span
+ ctx.save();ctx.fillStyle='#eaf6fd';ctx.strokeStyle='#163e56';ctx.lineWidth=1.7
+ for(let points of polys){
+ ctx.beginPath();for(let [x,y] of points)ctx.lineTo(w/2+k*x,h/2-k*y)
+ ctx.closePath();ctx.fill();ctx.stroke()
+ }
+ ctx.restore()
+}
 function paint(){
  const dpr=Math.min(1.65,devicePixelRatio,1120/cv3.clientWidth)
  const w=Math.round(cv3.clientWidth*dpr),h=Math.round(cv3.clientHeight*dpr)
@@ -238,12 +311,15 @@ function paint(){
  else if(!b){let d=(i%w+Math.floor(i/w))%13<2?45:0;rgba[a]=255-d;rgba[a+1]=185-d;rgba[a+2]=91-d}
  else{rgba[a]=b*.76-22;rgba[a+1]=b*.94+13;rgba[a+2]=b+32}
  }
- ctx.putImageData(img,0,0)
+ ctx.putImageData(img,0,0);outlineRibs(w,h,r)
+ let wire=el('hiddenLine');wire.disabled=which<1||ax>=0;wire.setAttribute('aria-pressed',String(!wire.disabled&&showDashed))
+ if(!wire.disabled&&showDashed)hiddenLines(p,z,w,h,r,sa,ca,sb,cb)
  ;[...el('solidBar').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===which)))
- el('solidStatus').textContent=Math.round(scale3*100)+'%'
+ el('secSnap').setAttribute('aria-pressed',String(ax>=0&&+depth.value===0&&((which===1&&ax===1)||(which===3&&ax===0))));el('solidStatus').textContent=Math.round(scale3*100)+'%'
 }
 })()
 </script>
+
 
 <!--3DEND--><dialog id="dialog"><div class="row between"><h2 id="modalTitle"></h2><button onclick="$('dialog').close()">关闭</button></div><div id="content"></div></dialog>
 <div id="message" hidden></div>
@@ -293,19 +369,63 @@ function reportIssue(){
  $('issueStatus').textContent='请在 GitHub 完成提交。若新窗口未打开，请允许弹窗或复制反馈内容。'};
  $('issueText').focus()
 }
-function theme(init=false){if(!init)db.dark=!db.dark;document.body.classList.toggle('dark',!!db.dark);$('theme').textContent=db.dark?'☀ 浅色':'☾ 深色';save()}
+function theme(init=false){if(!init)db.dark=!db.dark;document.body.classList.toggle('dark',!!db.dark);$('theme').textContent=db.dark?'☀ 浅色':'☾ 深色';if(!init)save()}
 function matches(q){return (chapter<0||q.c===chapter)&&(!$('type').value||q.t===$('type').value)&&(!$('level').value||q.level==$('level').value)}
 function shuffle(a){for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
-function begin(restore=false){
+// A run represents one practice round, separate from cumulative statistics.
+let round=null
+function filtersNow(){return [chapter,$('type').value,$('level').value,$('order').selectedIndex]}
+function runKey(){return mode+'|'+filtersNow().join('|')}
+function rememberRound(){
+ if(ex||review||!queue.length)return
+ db.runs??={};db.recent??={}
+ let id=mode===4?'custom':runKey()
+ if(!round||round.ids!==queue)round={ids:queue,items:{},filters:filtersNow(),mode,name:mode===4?sessionName:''}
+ round.pos=idx;db.runs[id]=round;db.recent[mode]=id;db.continueId=id
+ if(mode===0){db.last=cur().i;db.filter=round.filters}
+ save()
+}
+function storeAttempt(status){
+ if(!round||!cur()||ex||review)return
+ round.items[cur().i]={answer,status};rememberRound()
+}
+function resumeRun(id,refresh=false){
+ let s=db.runs?.[id]
+ if(!s||!Array.isArray(s.ids)||!s.ids.length||!s.ids.every(i=>Number.isInteger(i)&&bank[i])||!Array.isArray(s.filters)||!s.items||![0,1,2,4].includes(s.mode))return false
+ if(!s.ids[s.pos]&&s.ids[s.pos]!==0)return false
+ mode=s.mode;review=false;chapter=s.filters[0];$('type').value=s.filters[1];$('level').value=s.filters[2];$('order').selectedIndex=s.filters[3]
+ if(refresh&&(mode===1||mode===2)){
+  const at=s.ids[s.pos],allowed=new Set(bank.filter(q=>matches(q)&&(mode===1?db[q.i]?.wrong:db[q.i]?.fav)&&(s.filters[3]!==3||!db[q.i]?.tries)).map(q=>q.i))
+  s.ids=s.ids.filter(i=>allowed.delete(i)).concat([...allowed])
+  s.pos=Math.max(0,s.ids.indexOf(at))
+ }
+ sessionName=s.name||'';queue=s.ids;idx=s.pos;round=s;render();return true
+}
+function redoOne(){if(ex||review||!cur()||!round)return;delete round.items[cur().i];render()}
+function nextBlank(){if(ex||review||!queue.length)return
+ for(let n=1;n<=queue.length;n++){let j=(idx+n)%queue.length;if(!db[queue[j]]?.tries){idx=j;render();return}}
+ toast('本组题目已经全部做过，可选择重新组题')
+}
+function startFresh(){if(!ex&&confirm('重新生成本组题序并从头开始？历史统计、错题和笔记都会保留。'))begin(false,true)}
+
+
+function begin(restore=false,fresh=false){
+ if(!ex&&!fresh&&resumeRun(restore?db.continueId:runKey()))return
+ round=null;
  if(ex)return;review=false;
  queue=bank.filter(q=>matches(q)&&(mode===0||(mode===1?db[q.i]?.wrong:db[q.i]?.fav))).map(q=>q.i);
  let ord=$('order').selectedIndex;
  if(ord===1)shuffle(queue);
  if(ord===2){const priority=i=>db[i]?.wrong?-1:(db[i]?.due||Date.now());queue.sort((a,b)=>priority(a)-priority(b))}
  if(ord===3)queue=queue.filter(i=>!db[i]?.tries);
- idx=restore?Math.max(0,queue.indexOf(db.last)):0;render()
+ idx=restore?Math.max(0,queue.indexOf(db.last)):0
+ if(restore&&!db.runs&&db[queue[idx]]?.tries){
+  let next=queue.findIndex((i,j)=>j>idx&&!db[i]?.tries)
+  if(next>=0)idx=next
+ }
+ render()
 }
-function nav(m){if(ex)return toast('请先交卷');if(m===3)return setup();mode=m;$('order').selectedIndex=0;begin()}
+function nav(m){if(ex)return toast('请先交卷');if(m===3)return setup();if(resumeRun(db.recent?.[m],true))return;mode=m;$('order').selectedIndex=0;begin()}
 function section(c){if(ex)return;if(mode===4)mode=0;chapter=c;begin()}
 function summary(){
  const done=bank.filter(q=>db[q.i]?.tries).length,pct=Math.round(100*done/bank.length);
@@ -321,8 +441,9 @@ function render(){
  $('progress').textContent=queue.length?(idx+1)+' / '+queue.length:'';
  $('count').textContent='共 '+queue.length+' 题';
  if(!q){$('empty').textContent=mode===1?'当前范围没有错题，答错后会自动加入。':mode===2?'当前范围没有收藏。点击题目右上角的星标即可收藏。':'当前条件下没有题目，请调整筛选条件。';return}
- $('pic').style.width='';pending=null;if(!ex&&!review&&mode===0){db.last=q.i;db.filter=[chapter,$('type').value,$('level').value,$('order').selectedIndex];save()}
- answer=(ex||review)?.answers?.[q.i]||'';revealed=!!review;
+ $('pic').style.width='';pending=null;if(ex){ex.pos=idx;save()}else if(!review)rememberRound()
+ const stored=!ex&&!review?round?.items[q.i]:null;
+ answer=(ex||review)?.answers?.[q.i]||stored?.answer||'';revealed=!!review||!!stored?.status;$('redoOne').hidden=!!review||!revealed;
  $('idnum').textContent='第 '+String(q.i+1).padStart(3,'0')+' 题';$('tag').textContent=q.t;$('chapterName').textContent=names[q.c]+' · '+['','基础','进阶','综合'][q.level];
  $('board').classList.remove('zoom');$('zoomBtn').textContent='＋ 放大';$('canvas').hidden=true;lines=[];penState();
  $('pic').src=src(q.i);$('star').textContent=rec(q.i).fav?'★ 已收藏':'☆ 收藏';
@@ -332,7 +453,7 @@ function render(){
  $('hint').textContent=q.t==='配对'?(q.i===346?'逐项判断尺寸是否合理':'按图中从上到下的顺序配对'):q.t==='多选'?'选择所有符合题意的选项':q.t==='填空'?'填写答案':'请选择答案';
  $('tip').textContent=ex?'自动保存作答':q.i===49?'直接选图形字母，忽略下方序号':q.t.includes('选')?'按截图选项字母作答':'';
  $('go').textContent=ex||review?(idx===queue.length-1?(ex?'交卷':'结束回顾'):'下一题 →'):'提交答案';
- options();if(review)feedback()
+ options();if(review)feedback();else if(revealed)feedback(stored.status===2,true)
 }
 function src(i,orig=false){return 'q/'+i+(orig?'a':'')+'.webp'}
 function choices(q){return q.t==='判断'?['对','错']:'ABCDEF'.slice(0,q.n).split('')}
@@ -352,14 +473,14 @@ function options(){
  if(revealed){if(q.ans.includes(v))b.classList.add('yes');else if(answer.includes(v))b.classList.add('no');b.onclick=()=>{}}
  else b.onclick=()=>{set(q.t==='多选'?(answer.includes(v)?answer.replace(v,''):(answer+v).split('').sort().join('')):v);options()};box.append(b)})
 }
-function set(a){answer=a;if(ex){ex.answers[cur().i]=a;save()}}
+function set(a){answer=a;if(ex){ex.answers[cur().i]=a;save()}else storeAttempt(0)}
 function ok(q,a){return q.i===193?['C','D'].includes(a):q.ans===a}
 function record(q,right){let r=rec(q.i);r.tries=(r.tries||0)+1;r.right=(r.right||0)+Number(right);r.wrong=!right;
  r.streak=right?(r.streak||0)+1:0;r.days=!right?0:r.streak===1?1:r.streak===2?6:Math.round(r.days*(r.ease||2.5));r.ease=Math.max(1.3,(r.ease||2.5)+(right ? .1 : -.2));r.due=Date.now()+86400000*r.days}
 function display(q,a){if(!a)return '未作答';if(q.i===346)return Array.from(a,(v,j)=>labels[j]+(v==='1'?' 合理':v==='0'?' 不合理':' 未选')).join('、');return q.t==='配对'?a.split('').join(' → '):a}
 function grade(peek=false){if(ex||revealed)return;if(!peek&&(!answer||answer.includes('_')))return toast('请先完成作答');
- revealed=true;if(!peek){record(cur(),ok(cur(),answer));save();summary()}feedback(peek)}
-function feedback(peek=false){
+ revealed=true;if(!peek){record(cur(),ok(cur(),answer));summary()}storeAttempt(peek?2:1);$('redoOne').hidden=false;feedback(peek)}
+function feedback(peek=false,restoring=false){
  const q=cur(),right=ok(q,answer),f=$('feedback');f.hidden=false;options();$('copyIdea').hidden=false;
  f.innerHTML='<b></b><p></p><strong>解题思路</strong><p></p><details><summary>核对原始截图与题库反馈</summary><small>截图中的勾叉可能是历史作答，请以底部反馈为准。</small></details>';
  f.firstChild.className=peek?'':right?'yes':'no';f.firstChild.textContent=peek?'查看解析 · 本次不计分':right?'回答正确':'回答错误';
@@ -370,7 +491,7 @@ function feedback(peek=false){
  <g fill="none" stroke="#223549" stroke-width="2.6"><path d="M18 110H100 M42 110L90 57V33H145 M188 110H260 M212 110L260 57V33H315"/><path stroke="#c33434" d="M90 57H100V110"/><path stroke="#078363" d="M260 57V110"/><path stroke="#078363" stroke-width="1.2" stroke-dasharray="4 3" d="M90 57V119"/></g></svg>`);
  d.ontoggle=()=>{if(d.open&&!d.querySelector('img')){let im=new Image();im.src=src(q.i,true);d.append(im)}};
  $('peek').hidden=$('next').hidden=true;$('go').textContent=idx===queue.length-1?(review?'结束回顾':'本轮小结'):'下一题 →';
- $('daily').textContent='今日复习 '+dueList().length;if(!review)$('feedback').scrollIntoView({block:'center'})
+ $('daily').textContent='今日复习 '+dueList().length;if(!review&&!restoring)$('feedback').scrollIntoView({block:'center'})
 }
 function move(v){if(idx+v<0||idx+v>=queue.length)return;idx+=v;render();$('task').scrollIntoView({block:'start'})}
 function advance(){if(!cur())return;if(!ex&&!revealed)return grade();if(idx+1<queue.length)return move(1);if(ex)return finish();if(review)return nav(0);stats()}
@@ -405,6 +526,7 @@ function eraseMemo(){if(!confirm('删除本题笔记、标签和已保存的画�
  $('note').value=$('cause').value='';delete rec(cur().i).sketch;persistMemo();lines=[];draw()}
 function dueList(){return bank.map(q=>q.i).filter(i=>db[i]?.wrong||db[i]?.due<=Date.now()).sort((a,b)=>Number(db[b].wrong)-Number(db[a].wrong)||db[a].due-db[b].due)}
 function practice(ids,title,edit=false){
+ if(!ex&&!edit&&db.runs?.custom?.name===title&&db.runs.custom.ids.join()===ids.join()&&resumeRun('custom')){$('dialog').close();return}
  if(ex||!ids.length)return;
  $('dialog').close();mode=4;review=false;sessionName=title;queue=ids.slice();idx=0;render();$('task').scrollIntoView();if(edit)openMemo()
 }
@@ -768,5 +890,5 @@ function memoryChart(){
 }
 
 if(db.filter){chapter=db.filter[0];$('type').value=db.filter[1];$('level').value=db.filter[2];$('order').selectedIndex=db.filter[3]}
-theme(true);ex=read(key+'exam');if(ex){queue=ex.queue;render();tick()}else begin(true);if(location.hash)recRoute();if($('studio').hidden)notice(true);
+theme(true);ex=read(key+'exam');if(ex){queue=ex.queue;idx=queue[ex.pos]!=null?ex.pos:0;render();tick()}else begin(true);if(location.hash)recRoute();if($('studio').hidden)notice(true);
 </script></html>

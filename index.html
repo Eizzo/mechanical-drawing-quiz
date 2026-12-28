@@ -58,7 +58,7 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <div class="row lab" id="labbar"><button onclick="weakness()">薄弱知识点排行</button><button onclick="sprint()">考前冲刺</button><button onclick="memoryChart()">遗忘曲线</button></div><div id="filters"  class="row"><select id="mobile" aria-label="章节"></select><select id="type" aria-label="题型"></select><select id="level" aria-label="难度"><option value="">全部难度</option><option value="1">基础</option><option value="2">进阶</option><option value="3">综合</option></select><select id="order" aria-label="顺序"><option>顺序练习</option><option>随机练习</option><option>智能复习</option><option>只看未做</option></select><span id="count" class="sub"></span><button onclick="begin()">重新组题</button></div>
 <section id="task" class="box">
 <div class="row between bar"><div class="row"><b id="idnum"></b><span class="tag" id="tag"></span><small id="chapterName"></small></div>
-<div class="tools"><button onclick="zoom()" id="zoomBtn">＋ 放大</button><button onclick="pen('free')" id="freeBtn" title="按住拖动，松开完成一笔。再次点击退出">✎ 自由画笔</button><button onclick="pen('line')" id="penBtn" title="按住 Shift 吸附方向">直线</button><button hidden id="undoPen" onclick="undoStroke()">↶ 撤销</button><button id="dash" hidden onclick="dashed=!dashed;this.classList.toggle('active',dashed)">虚线</button><button hidden id="clear" onclick="pending=null;lines=[];draw()">清空</button><button id="write" onclick="openMemo()">✎ 笔记</button><button id="star" onclick="favorite()"></button></div></div>
+<div class="tools"><button id="solidBtn" onclick="openSolid(cur().i)">◇ 3D 模型</button><button onclick="zoom()" id="zoomBtn">＋ 放大</button><button onclick="pen('free')" id="freeBtn" title="按住拖动，松开完成一笔。再次点击退出">✎ 自由画笔</button><button onclick="pen('line')" id="penBtn" title="按住 Shift 吸附方向">直线</button><button hidden id="undoPen" onclick="undoStroke()">↶ 撤销</button><button id="dash" hidden onclick="dashed=!dashed;this.classList.toggle('active',dashed)">虚线</button><button hidden id="clear" onclick="pending=null;lines=[];draw()">清空</button><button id="write" onclick="openMemo()">✎ 笔记</button><button id="star" onclick="favorite()"></button></div></div>
 <div id="board"><div id="paper"><img id="pic" alt="题目截图" onclick="zoom()" draggable="false"><canvas hidden id="canvas"></canvas></div></div>
 <div class="answer pad"><div class="row between"><b id="hint"></b><small id="tip"></small></div>
 <div id="options"></div><div id="feedback" hidden></div>
@@ -73,7 +73,7 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <div class="row between"><h1>制图课堂</h1><button onclick="exitStudio()">← 返回刷题</button></div>
 <div class="row lab"><select id="course" aria-label="选择课程"></select><button id="backLesson">上一课</button><button id="nextLesson">下一课</button><button id="blankSheet">空白图纸</button><small id="courseCount"></small></div>
 <div class="lessonGrid">
-<article class="box pad"><b id="subject"></b><p id="principle"></p><img id="lessonImage" alt="本课题库原图"><details id="whyLesson"><summary>原题答案与解析</summary><p id="whyText"></p></details><div id="extraLesson"></div></article>
+<article class="box pad"><b id="subject"></b><p id="principle"></p><button id="solidLesson" onclick="openSolid(lessonData[lesson][0])">◇ 3D 模型</button><img id="lessonImage" alt="本课题库原图"><details id="whyLesson"><summary>原题答案与解析</summary><p id="whyText"></p></details><div id="extraLesson"></div></article>
 <article class="box pad"><div class="row between"><b id="assignment"></b><small id="draftStatus"></small></div><p id="goal"></p>
 <div class="row lab" id="draftTools"></div>
 <div id="sheetScroll"><svg id="sheet" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-label="制图练习纸"></svg></div>
@@ -86,7 +86,166 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 <div class="row between" id="recHeader"><div><h1>推荐题</h1><small>机械工程制图 · 仅从原题库 599 题中选取</small></div><div class="row helpLinks"><button onclick="notice()">公告</button><button onclick="reportIssue()">意见反馈</button></div><button id="leaveRec" onclick="leaveRec()">← 返回刷题</button></div>
 <form class="row" id="baseForm" onsubmit="event.preventDefault();compare(+$('baseNum').value-1)"><label>原题题号 <input id="baseNum" type="number" min="1" max="599" required></label><button class="main">查看推荐</button><span id="baseLabel" class="sub"></span></form>
 <div id="recList"></div><section class="box pad" id="recPanel"></section></main>
-<dialog id="dialog"><div class="row between"><h2 id="modalTitle"></h2><button onclick="$('dialog').close()">关闭</button></div><div id="content"></div></dialog>
+<!--3DSTART--><script>function hasSolid(i){return ![520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 537, 538, 539, 540, 542, 544, 546, 558, 569, 573, 574, 577, 578, 579, 580, 584, 585, 586, 587, 588, 589, 590, 591].includes(i)}</script><style id="solidstyle">
+#solidBtn,#solidLesson{background:#136c70;color:white;border-color:#136c70}
+#solidDialog{padding:16px;width:min(1180px,97vw);max-width:97vw;max-height:95dvh;overflow:auto;color:inherit;box-sizing:border-box}
+#solidDialog::backdrop{background:#071931aa}
+.srow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#solidDialog button,#solidDialog select{padding:7px 11px;font-size:14px;min-height:34px}
+#solidDialog [aria-pressed=true]{background:#136c70;color:white;border-color:#136c70}
+#solidgrid{display:grid;grid-template-columns:minmax(245px,38fr) minmax(0,62fr);gap:12px;margin:12px 0}
+#solidRef{background:#e6f3fa;overflow:auto;display:grid;align-items:center;border-radius:12px;max-height:68vh}
+#solidRef img{display:block;width:100%;cursor:zoom-in}
+#solidRef.big img{width:180%;max-width:none;cursor:zoom-out}
+#solidView{position:static;inset:auto;max-width:100%;width:100%;display:block;height:clamp(290px,48vh,590px);touch-action:none;cursor:grab;border-radius:12px;background:radial-gradient(ellipse at 48% 36%,#fff,#e9eff5)}
+#solidView:active{cursor:grabbing}
+#solidDialog small{display:block;font-size:13px;color:var(--muted);line-height:1.6}
+#solidDialog input{width:115px;padding:0;accent-color:#136c70}
+#solidBar{margin:9px 0}
+#solidClip{margin:0;max-width:125px}
+#solidStatus{margin-left:auto}
+@media(max-width:760px){#solidgrid{grid-template-columns:100%;gap:8px}#solidRef{max-height:25dvh}#solidRef img{width:auto;max-width:100%;max-height:25dvh;margin:auto}#solidRef.big img{max-height:none}#solidView{height:34dvh;min-height:210px}#solidDialog{padding:9px}#solidDialog button,#solidDialog select{padding:5px 7px;font-size:13px}}
+</style>
+<dialog id="solidDialog" aria-labelledby="solidName">
+<div class="srow"><strong id="solidName"></strong><span id="solidStatus"></span><button id="solidClose">关闭 ×</button></div>
+<div id="solidgrid">
+<div id="solidRef"><img alt="本题原图，点击放大" id="solidImage"></div>
+<div><canvas id="solidView" aria-label="可拖动的三维模型，方向键旋转" tabindex="0"></canvas>
+<div class="srow" id="solidBar"></div>
+<div class="srow"><select id="solidClip" aria-label="剖切方向"><option value="">完整实体</option><option value="1">前后剖切</option><option value="0">左右剖切</option><option value="2">上下剖切</option></select><input aria-label="剖切位置" type="range" min="-95" max="95" value="0" id="solidDepth" disabled>
+<button id="solidMinus" aria-label="缩小">−</button><button id="solidPlus" aria-label="放大">＋</button><button id="solidReset">复位</button>
+<select aria-label="同题示例" id="solidChoice"></select></div></div></div>
+<small id="solidNote"></small><small>拖动旋转，滚轮或双指缩放，点原图放大。橙色表示切到的材料，未套用肋板等特殊画法。</small>
+</dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),dlg=el('solidDialog'),cv3=el('solidView'),ctx=cv3.getContext('2d'),clip=el('solidClip'),depth=el('solidDepth'),choice=el('solidChoice')
+let yaw,pitch,scale3,mesh,list,active,serial=0,raf=0,load,which=-1,buffer
+const views=[['立体',-34,26],['主',0,0],['俯',0,90],['左',-90,0],['右',90,0],['仰',0,-90],['后',180,0]]
+function getData(){
+ if(window.solidData)return Promise.resolve(window.solidData)
+ return load||(load=new Promise((resolve,reject)=>{
+ let s=document.createElement('script');s.src='modelData.js';s.onload=()=>resolve(window.solidData);s.onerror=()=>{load=null;reject(Error('模型资源未加载，请重试'))};document.head.append(s)
+ }))
+}
+async function decode(k){
+ let raw=Uint8Array.from(atob(window.solidData[1][k]),c=>c.charCodeAt(0))
+ let arr=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
+ let n=new Uint16Array(arr,0,1)[0],v=Float32Array.from(new Int16Array(arr,2,n*3),x=>x/28000),t=new Uint16Array(arr,2+6*n)
+ let max=[0,0,0];v.forEach((x,i)=>max[i%3]=Math.max(max[i%3],Math.abs(x)))
+ return {v,t,max,screen:new Float32Array(v.length)}
+}
+function queue3(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(dlg.open&&mesh)paint()})}
+function view(i){
+ which=i; yaw=views[i][1]*Math.PI/180;pitch=views[i][2]*Math.PI/180;queue3()
+}
+function reset(){scale3=1;clip.value='';depth.disabled=true;depth.value=0;view(0)}
+async function choose(){
+ let s=++serial;mesh=null;ctx.clearRect(0,0,cv3.width,cv3.height);reset()
+ try{
+ let m=await decode(list[1+Number(choice.value)])
+ if(serial===s){mesh=m;queue3()}
+ }catch(e){el('solidStatus').textContent='需要支持解压的新版浏览器'}
+}
+window.openSolid=async i=>{
+ if(ex||!bank[i])return
+ active=i;serial++;mesh=null;ctx.clearRect(0,0,cv3.width,cv3.height)
+ el('solidName').textContent='第 '+(i+1)+' 题 · 载入中'
+ el('solidImage').src=src(i);el('solidRef').classList.remove('big')
+ el('solidStatus').textContent='';el('solidNote').textContent='';dlg.showModal();dlg.scrollTop=0
+ try{
+ let [links]=await getData();if(active!==i||!dlg.open)return
+ list=links[i];if(!list)throw Error('本题没有可还原的零件')
+ el('solidName').textContent='第 '+(i+1)+' 题 · '+list[0]
+ choice.innerHTML=list.slice(1).map((k,j)=>'<option value="'+j+'">示例 '+(j+1)+'</option>').join('');choice.hidden=list.length<=2
+ let text=i>=473&&i<=518?'空间关系示意，未复原题目中的点位标号。':'按考点简化的参考模型，尺寸、朝向及局部结构可能与原图不同。'
+ if([552,553,554,555,556,557,571,572,595,596,597,598].includes(i))text+='螺纹仅示意基本外形。'
+ const grouped=i>=222&&i<=225
+ if(grouped)Array.from(choice.options).forEach((o,j)=>o.textContent=(i<=223?'几何体 ':'图样 ')+(j+1))
+ el('solidNote').textContent=text+'以原题为准。'+(grouped?'可用下拉框切换编号。':list.length>2?'示例顺序不对应选项。':'')
+ await choose()
+ }catch(e){el('solidName').textContent=e.message}
+}
+views.forEach(([title],i)=>{let b=document.createElement('button');b.textContent=title+(i?'视':'');b.onclick=()=>view(i);el('solidBar').append(b)})
+choice.onchange=choose
+function zoom3(v){scale3=Math.max(.45,Math.min(4,scale3*v));queue3()}
+el('solidPlus').onclick=()=>zoom3(1.2);el('solidMinus').onclick=()=>zoom3(1/1.2);el('solidReset').onclick=reset
+clip.onchange=()=>{depth.value=0;depth.disabled=!clip.value;if(clip.value){let toward=[-Math.sin(yaw)*Math.cos(pitch),Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)][+clip.value];if(toward<0.02)view([3,1,2][+clip.value])}queue3()}
+depth.oninput=queue3
+el('solidImage').onclick=()=>el('solidRef').classList.toggle('big')
+el('solidClose').onclick=()=>dlg.close()
+dlg.onclose=()=>{serial++;active=-1;mesh=null;points.clear()}
+const points=new Map()
+function rotate(x,y){yaw+=x;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+y));which=-1;queue3()}
+cv3.onpointerdown=e=>{cv3.setPointerCapture(e.pointerId);points.set(e.pointerId,e)}
+cv3.onpointermove=e=>{
+ let old=points.get(e.pointerId);if(!old)return
+ let other=[...points.values()].find(o=>o!==old)
+ if(other){let len=p=>Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY);if(len(old)>1)zoom3(len(e)/len(old))}
+ else rotate((old.clientX-e.clientX)*.011,(e.clientY-old.clientY)*.011)
+ points.set(e.pointerId,e)
+}
+cv3.onlostpointercapture=cv3.onpointercancel=cv3.onpointerup=e=>points.delete(e.pointerId)
+cv3.addEventListener('wheel',e=>{e.preventDefault();zoom3(Math.exp(-.001*e.deltaY))},{passive:false})
+dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.target===cv3&&e.key.startsWith('Arrow')){e.preventDefault();rotate((+(e.key==='ArrowLeft')-+(e.key==='ArrowRight'))*.15,(+(e.key==='ArrowDown')-+(e.key==='ArrowUp'))*.15)}})
+new ResizeObserver(queue3).observe(cv3)
+// Orthographic software rasterizer. Keep the nearest surface after clipping.
+// A back-facing first hit means the ray started inside a closed solid at the cut.
+function paint(){
+ const dpr=Math.min(1.65,devicePixelRatio,1120/cv3.clientWidth)
+ const w=Math.round(cv3.clientWidth*dpr),h=Math.round(cv3.clientHeight*dpr)
+ if(!w||!h)return
+ if(!buffer||cv3.width!==w||cv3.height!==h){
+ cv3.width=w;cv3.height=h
+ buffer={z:new Float32Array(w*h),lum:new Uint8Array(w*h),face:new Int32Array(w*h),img:ctx.createImageData(w,h)}
+ }
+ let {z,lum,face,img}=buffer,{v,t,max,screen:p}=mesh,rgba=img.data
+ z.fill(-10);rgba.fill(0)
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch),r=Math.min(w,h)*.46*scale3
+ const ax=clip.value===''?-1:+clip.value,dir=ax===2?-1:1,offset=ax<0?0:max[ax]*depth.value/100
+ let normals=new Float32Array(t.length+3)
+ for(let i=0;i<v.length;i+=3){
+ let a=ca*v[i]+sa*v[i+1],b=-sa*v[i]+ca*v[i+1]
+ p[i]=w/2+r*a;p[i+1]=h/2-r*(b*sb+v[i+2]*cb);p[i+2]=-b*cb+v[i+2]*sb
+ }
+ for(let k=0;k<t.length;k+=3){
+ let a=3*t[k],b=3*t[k+1],c=3*t[k+2],x=p[a],y=p[a+1],u=p[b]-x,f=p[b+1]-y,g=p[c]-x,j=p[c+1]-y
+ let det=u*j-f*g;if(Math.abs(det)<1e-6||(ax<0&&det>0))continue
+ let x0=Math.max(0,Math.ceil(Math.min(x,x+u,x+g))),x1=Math.min(w-1,Math.floor(Math.max(x,x+u,x+g))),y0=Math.max(0,Math.ceil(Math.min(y,y+f,y+j))),y1=Math.min(h-1,Math.floor(Math.max(y,y+f,y+j)))
+ let l=p[b+2]-p[a+2],m=p[c+2]-p[a+2],nx=r*(j*l-f*m),ny=r*(g*l-u*m),nz=-det,len=Math.hypot(nx,ny,nz)
+ nx/=len;ny/=len;nz/=len;normals[k]=nx;normals[k+1]=ny;normals[k+2]=nz
+ const shade=det>0?0:Math.round(102+100*Math.max(0,.76*nz+.53*ny-.38*nx)+20*ny)
+ const q=ax<0?1:v[a+ax],du=ax<0?0:v[b+ax]-q,dv=ax<0?0:v[c+ax]-q
+ for(let yy=y0;yy<=y1;yy++){
+ let U=((x0-x)*j-(yy-y)*g)/det,V=((yy-y)*u-(x0-x)*f)/det
+ for(let xx=x0,i=yy*w+x0;xx<=x1;xx++,i++,U+=j/det,V-=f/det){
+ if(U<-.00001||V<-.00001||U+V>1.00001||dir*(q+U*du+V*dv)<offset)continue
+ let zz=p[a+2]+l*U+m*V
+ if(zz>z[i]){z[i]=zz;lum[i]=shade;face[i]=k}
+ }
+ }
+ }
+ function edge(i,o){
+ if(z[o]===-10||!!lum[o]!==!!lum[i])return true
+ if(!lum[i])return false
+ let a=face[i],b=face[o]
+ return Math.abs(z[i]-z[o])>6/r||a!==b&&normals[a]*normals[b]+normals[a+1]*normals[b+1]+normals[a+2]*normals[b+2]<.87
+ }
+ for(let i=0;i<w*h;i++){
+ if(z[i]===-10)continue
+ let a=i*4,b=lum[i];rgba[a+3]=255
+ if(edge(i,i-1)||edge(i,i+1)||edge(i,i-w)||edge(i,i+w)){rgba[a]=24;rgba[a+1]=58;rgba[a+2]=79}
+ else if(!b){let d=(i%w+Math.floor(i/w))%13<2?45:0;rgba[a]=255-d;rgba[a+1]=185-d;rgba[a+2]=91-d}
+ else{rgba[a]=b*.76-22;rgba[a+1]=b*.94+13;rgba[a+2]=b+32}
+ }
+ ctx.putImageData(img,0,0)
+ ;[...el('solidBar').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===which)))
+ el('solidStatus').textContent=Math.round(scale3*100)+'%'
+}
+})()
+</script>
+
+<!--3DEND--><dialog id="dialog"><div class="row between"><h2 id="modalTitle"></h2><button onclick="$('dialog').close()">关闭</button></div><div id="content"></div></dialog>
 <div id="message" hidden></div>
 <script src="bank.js"></script>
 <script>
@@ -156,7 +315,7 @@ function summary(){
  $('nav').innerHTML=modes.map((n,j)=>'<button class="'+(j===(ex||review?3:mode)?'active':'')+'" onclick="nav('+j+')">'+n+'</button>').join('');
 }
 function render(){
- summary();const q=cur();$('task').hidden=!q;$('empty').hidden=!!q;
+ summary();const q=cur();$('task').hidden=!q;$('solidBtn').hidden=!!ex||!q||!hasSolid(q.i);if($('solidDialog').open)$('solidDialog').close();$('empty').hidden=!!q;
  $('title').textContent=ex?(ex.sprint?'考前冲刺':'模拟考试'):review?'试卷回顾':mode===4?sessionName:mode?modes[mode]:chapter<0?'综合练习':names[chapter]+'专项';
  document.querySelectorAll('.helpLinks').forEach(el=>el.hidden=!!ex);$('studioNav').hidden=$('recLink').hidden=!!ex||!!review;$('filters').hidden=!!ex||!!review||mode===4;$('labbar').hidden=$('bookBtn').hidden=$('daily').hidden=$('write').hidden=!!ex;$('daily').textContent='今日复习 '+dueList().length;$('submitExam').hidden=!ex;
  $('progress').textContent=queue.length?(idx+1)+' / '+queue.length:'';
@@ -403,7 +562,7 @@ function openStudio(i){
  $('course').value=lesson;$('backLesson').disabled=lesson<=0;$('nextLesson').disabled=lesson===lessonData.length-1;
  $('subject').textContent=l?'第 '+(l[0]+1)+' 题 · '+l[1]:'独立作图';
  $('principle').textContent=l?l[2]:'试着不看原图画一遍支架的三视图。先布置中心线与外框，再画孔和槽。主俯视图长对正，主左视图高平齐，俯左视图宽相等。';
- $('whyLesson').open=false;$('whyLesson').hidden=$('lessonImage').hidden=$('checkTools').hidden=free;
+ $('whyLesson').open=false;$('whyLesson').hidden=$('solidLesson').hidden=$('lessonImage').hidden=$('checkTools').hidden=free;
  if(l){
  $('lessonImage').src=src(l[0]);let q=bank[l[0]];
  $('whyText').textContent='参考答案 '+q.ans+'。'+q.explain;

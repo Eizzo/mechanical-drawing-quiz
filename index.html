@@ -48,18 +48,6 @@ dialog{width:600px;max-width:94vw;max-height:85vh;color:var(--ink);padding:22px}
 .helpLinks{gap:4px;margin-left:auto}.helpLinks button{font-size:13px;color:var(--blue);padding:5px 8px;background:var(--tint);border-color:transparent}#issueForm label{display:block;font-weight:600;margin-top:12px}#issueForm textarea{width:100%;margin-top:6px;resize:vertical}#issueForm .row{gap:8px}#issueForm input{width:95px}.noticeBox{background:var(--soft);padding:14px;border-radius:12px;margin-bottom:18px}.noticeBox p{margin:6px 0 12px}.noticeBox p:last-child{margin-bottom:0}#issueStatus{color:var(--blue);overflow-wrap:anywhere}#issueForm small{display:block;margin:8px 0 14px}#noticeMute{accent-color:var(--blue)}@media(max-width:520px){header{gap:7px}.helpLinks button{padding:5px 6px}#issueForm button{font-size:13px}#dialog h2{font-size:19px}}
 #studio{max-width:1320px;margin:auto;padding:22px 3%}.lessonGrid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2.2fr);gap:18px;align-items:start}.lessonGrid p{line-height:1.8;margin:10px 0}#lessonImage{display:block;max-width:100%;max-height:46vh;margin:14px auto;border-radius:6px;cursor:zoom-in}#sheetScroll{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:72vh}#sheet{display:block;width:100%;touch-action:none;user-select:none;cursor:crosshair;background:white}#sheet.largeSheet{width:145%;min-width:690px}#reviewS{margin:10px 0 0;white-space:pre-line}#studio .lab{gap:6px}#studio .lab button{font-size:14px}#subject,#assignment{color:var(--blue);font-size:17px}#extraLesson{margin-top:12px}#studioNav{color:var(--blue)}
 @media(max-width:850px){.lessonGrid{grid-template-columns:1fr;gap:10px}#studio .pad{padding:13px}#lessonImage{max-height:28vh}#studio .lab button{font-size:13px}#studio p{font-size:14px}#course{width:100%}}
-
-.correct-drawing{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.correct-drawing h3{margin:0 0 10px;color:var(--green);font-size:16px}
-.correct-drawing-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
-.correct-drawing figure{margin:0;padding:9px;border-radius:8px;background:var(--soft);border:1px solid var(--line)}
-.correct-drawing figcaption{font-weight:600;font-size:13px;margin-bottom:7px;text-align:center}
-.correct-drawing figure:first-child figcaption{color:var(--red)}
-.correct-drawing figure:last-child figcaption{color:var(--green)}
-.correct-drawing figure img,.correct-diagram-svg{display:block;max-width:100%;width:100%;max-height:360px;object-fit:contain;margin:auto}
-.correct-drawing-note{font-size:14px;color:var(--ink)}
-@media(max-width:590px){.correct-drawing-grid{grid-template-columns:1fr}}
-
 </style>
 <header><div class="row"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 9 16 2 30 9 30 23 16 30 2 23Z M2 9 16 16 30 9M16 16V30M9 5.5 23 12.5V19.5L30 16M2 16 9 19.5V12.5"/></svg><div><b class="brand">图学练习室</b><small style="display:block">机械工程制图</small></div></div>
 <div class="row helpLinks"><button onclick="notice()">公告</button><button onclick="reportIssue()">意见反馈</button></div><nav><button id="studioNav" onclick="goStudio(0)">制图课堂</button><div id="nav" style="display:contents"></div><button id="recLink" onclick="location.hash='recommend/'+((cur()?.i??0)+1)">推荐题</button></nav><div class="row utility"><button id="bookBtn" onclick="notebook()">笔记本</button><button id="daily" onclick="dailyPractice()">今日复习</button><button class="ghost" onclick="stats()">学习记录</button><button id="theme" onclick="theme()">☾ 深色</button></div></header>
@@ -415,7 +403,6 @@ function paint(){
 <!--3DEND--><dialog id="dialog"><div class="row between"><h2 id="modalTitle"></h2><button onclick="$('dialog').close()">关闭</button></div><div id="content"></div></dialog>
 <div id="message" hidden></div>
 <script src="bank.js"></script>
-<script src="corrections.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),names=['视图','标注','线条','尺寸','剖视','断面','位置','特殊'],modes=['题库练习','错题本','收藏夹','模拟考试'],labels=['R21','7','24','36','R7','69','11','12','R14','37','8','Ø9','19','9','2×Ø9','Ø10','R8'];
@@ -577,7 +564,7 @@ function feedback(peek=false,restoring=false){
  f.innerHTML='<b></b><p></p><strong>解题思路</strong><p></p><details><summary>核对原始截图与题库反馈</summary><small>截图中的勾叉可能是历史作答，请以底部反馈为准。</small></details>';
  f.firstChild.className=peek?'':right?'yes':'no';f.firstChild.textContent=peek?'查看解析 · 本次不计分':right?'回答正确':'回答错误';
  f.children[1].textContent='参考答案　'+(q.i===193?'C 或 D':display(q,q.ans))+(q.fig?'（图中编号 '+q.fig+'）':'')+(peek?'':'　　你的答案　'+display(q,answer));
- f.children[3].textContent=q.explain;let d=f.lastChild;renderCorrectDrawing(q,d);
+ f.children[3].textContent=q.explain;let d=f.lastChild;
  if(q.i===365)d.insertAdjacentHTML('beforebegin',`<svg viewBox="0 0 340 152" role="img" aria-label="肋板右边界改线示意，原图下段偏右，改后上下共线" style="width:100%;max-width:520px;display:block;margin:10px auto;background:#f7fafc;border-radius:10px">
  <g fill="#23364b" font-size="12" text-anchor="middle"><text x="85" y="20">原图 · 下段偏右</text><text x="255" y="20">改后 · 上下共线</text><text x="170" y="142" font-size="10">局部示意，偏移量已放大</text></g>
  <g fill="none" stroke="#223549" stroke-width="2.6"><path d="M18 110H100 M42 110L90 57V33H145 M188 110H260 M212 110L260 57V33H315"/><path stroke="#c33434" d="M90 57H100V110"/><path stroke="#078363" d="M260 57V110"/><path stroke="#078363" stroke-width="1.2" stroke-dasharray="4 3" d="M90 57V119"/></g></svg>`);
